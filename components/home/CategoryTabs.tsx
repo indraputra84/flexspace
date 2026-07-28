@@ -1,13 +1,19 @@
-import { View, Text, ScrollView, Pressable } from 'react-native';
-import { Presentation, Briefcase, Monitor } from 'lucide-react-native';
+import { Briefcase, Monitor, Presentation } from 'lucide-react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 
 const CATEGORIES = [
-  { id: '1', label: 'Meeting Rooms', icon: Presentation, active: true },
-  { id: '2', label: 'Office Spaces', icon: Briefcase, active: false },
-  { id: '3', label: 'Coworking', icon: Monitor, active: false },
+  { id: '1', label: 'Meeting Rooms', icon: Presentation },
+  { id: '2', label: 'Office Spaces', icon: Briefcase },
+  { id: '3', label: 'Full-Day Pass', icon: Monitor },
 ];
 
-export function CategoryTabs() {
+interface CategoryTabsProps {
+  selectedCategory: string;
+  onSelectCategory: (id: string) => void;
+}
+
+export function CategoryTabs({ selectedCategory, onSelectCategory }: CategoryTabsProps) {
+
   return (
     <View className="mt-8 mb-6">
       <View className="flex-row items-center justify-between px-5 mb-4">
@@ -17,28 +23,28 @@ export function CategoryTabs() {
         </Pressable>
       </View>
 
-      <ScrollView 
-        horizontal 
-        showsHorizontalScrollIndicator={false} 
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 12 }}
       >
         {CATEGORIES.map((cat) => {
           const Icon = cat.icon;
+          const isActive = selectedCategory === cat.id;
           return (
             <Pressable
               key={cat.id}
-              className={`flex-row items-center px-4 py-3 rounded-full ${
-                cat.active ? 'bg-black' : 'bg-white border border-gray-200 shadow-sm shadow-black/5'
-              }`}
+              onPress={() => onSelectCategory(cat.id)}
+              className={`flex-row items-center px-4 py-3 rounded-full ${isActive ? 'bg-black' : 'bg-white border border-gray-200 shadow-sm shadow-black/5'
+                }`}
             >
-              <Icon 
-                color={cat.active ? '#fff' : '#4b5563'} 
-                size={18} 
+              <Icon
+                color={isActive ? '#fff' : '#4b5563'}
+                size={18}
               />
               <Text
-                className={`ml-2 text-sm font-semibold ${
-                  cat.active ? 'text-white' : 'text-gray-600'
-                }`}
+                className={`ml-2 text-sm font-semibold ${isActive ? 'text-white' : 'text-gray-600'
+                  }`}
               >
                 {cat.label}
               </Text>

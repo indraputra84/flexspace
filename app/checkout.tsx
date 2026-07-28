@@ -41,6 +41,7 @@ export default function CheckoutScreen() {
                <Image
                   source={require('../assets/images/img-home-1.png')}
                   className="w-full h-full"
+                  style={{ width: '100%', height: '100%' }}
                   contentFit="cover"
                 />
             </View>

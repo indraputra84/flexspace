@@ -25,6 +25,7 @@ export default function ProfileScreen() {
               <Image
                 source={require('../../assets/images/img-home-1.png')}
                 className="w-full h-full"
+                style={{ width: '100%', height: '100%' }}
                 contentFit="cover"
               />
             </View>
@@ -159,7 +160,7 @@ export default function ProfileScreen() {
           
           <View className="flex-row gap-3">
             <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">
-              <Text className="text-[#151C27] text-lg font-bold mb-0.5">£1.2k</Text>
+              <Text className="text-[#151C27] text-lg font-bold mb-0.5">SAR 1.2k</Text>
               <Text className="text-[#151C27] text-[9px] uppercase tracking-wider font-semibold">SPEND</Text>
             </View>
             <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">

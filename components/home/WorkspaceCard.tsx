@@ -7,13 +7,14 @@ export function WorkspaceCard() {
   const router = useRouter();
 
   return (
-    <View className="bg-white mx-5 mb-8 rounded-2xl p-4 shadow-sm shadow-black/5">
+    <View className="bg-white mb-8 rounded-2xl p-4 shadow-sm shadow-black/5">
       {/* Image container */}
       <View className="w-full h-48 rounded-[20px] overflow-hidden mb-4 relative">
         <Image
           // source={{ uri: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop' }}
           source={require('../../assets/images/img-home-1.png')} 
           className="w-full h-full"
+          style={{ width: '100%', height: '100%' }}
           contentFit="cover"
         />
         

@@ -61,6 +61,7 @@ export default function SpecificRoomDetailsScreen() {
           <Image
             source={require('../assets/images/img-home-1.png')}
             className="w-full h-full rounded-b-[40px]"
+            style={{ width: '100%', height: '100%' }}
             contentFit="cover"
           />
           <View 

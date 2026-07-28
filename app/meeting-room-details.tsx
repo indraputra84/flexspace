@@ -51,6 +51,7 @@ export default function MeetingRoomDetailsScreen() {
           <Image
             source={require('../assets/images/img-home-1.png')}
             className="w-full h-full rounded-b-[40px]"
+            style={{ width: '100%', height: '100%' }}
             contentFit="cover"
           />
           <View 
@@ -143,8 +144,15 @@ export default function MeetingRoomDetailsScreen() {
               className="bg-white rounded-3xl p-4 shadow-sm shadow-black/5 mb-4 active:bg-gray-50"
             >
               
-              {/* Image Placeholder */}
-              <View className="w-full h-32 bg-gray-300 rounded-2xl mb-4" />
+              {/* Image */}
+              <View className="w-full h-32 rounded-2xl mb-4 overflow-hidden">
+                <Image
+                  source={require('../assets/images/img-home-1.png')}
+                  className="w-full h-full"
+                  style={{ width: '100%', height: '100%' }}
+                  contentFit="cover"
+                />
+              </View>
 
               {/* Price & Availability */}
               <View className="flex-row justify-between items-end mb-2">
