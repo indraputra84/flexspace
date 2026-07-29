@@ -1,0 +1,295 @@
+import React, { useState } from 'react';
+import { 
+  View, 
+  Text, 
+  Image, 
+  ScrollView, 
+  TouchableOpacity, 
+  SafeAreaView, 
+  TextInput,
+  KeyboardAvoidingView,
+  Platform,
+  Modal,
+  FlatList
+} from 'react-native';
+import { 
+  ChevronLeft, 
+  MapPin, 
+  ChevronDown, 
+  Calendar as CalendarIcon,
+  Check,
+  X
+} from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
+import { Calendar } from 'react-native-calendars';
+
+const requestTypeOptions = [
+  "Request more information",
+  "Schedule a workspace tour",
+  "Discuss pricing and contract",
+  "Check future availability"
+];
+
+export default function CheckoutBooking() {
+  const router = useRouter();
+  const [useMyInfo, setUseMyInfo] = useState(false);
+
+  // Form States
+  const [requestType, setRequestType] = useState('');
+  const [moveInDate, setMoveInDate] = useState('');
+  const [tourDate, setTourDate] = useState('');
+
+  // Modal States
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [showCalendarModal, setShowCalendarModal] = useState(false);
+  const [activeDateField, setActiveDateField] = useState<'moveIn' | 'tour' | null>(null);
+
+  const handleDateSelect = (day: any) => {
+    if (activeDateField === 'moveIn') setMoveInDate(day.dateString);
+    if (activeDateField === 'tour') setTourDate(day.dateString);
+    setShowCalendarModal(false);
+    setActiveDateField(null);
+  };
+
+  const openCalendar = (field: 'moveIn' | 'tour') => {
+    setActiveDateField(field);
+    setShowCalendarModal(true);
+  };
+
+  return (
+    <SafeAreaView className="flex-1 bg-[#F8F9FA]">
+      <Stack.Screen options={{ headerShown: false }} />
+      
+      {/* Header */}
+      <View className="flex-row items-center px-4 py-4 bg-[#F8F9FA] z-10">
+        <TouchableOpacity 
+          onPress={() => router.back()} 
+          className="w-10 h-10 items-center justify-center -ml-2"
+        >
+          <ChevronLeft size={24} color="#000" />
+        </TouchableOpacity>
+        <Text className="flex-1 text-center text-lg font-bold text-gray-900 pr-8">
+          Checkout Booking
+        </Text>
+      </View>
+
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        className="flex-1"
+      >
+        <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+          
+          <View className="px-4 mt-2">
+            
+            {/* Room Details Card */}
+            <Text className="text-base font-bold text-gray-900 mb-3 ml-1">Room Details</Text>
+            <View className="bg-white p-4 rounded-2xl shadow-sm mb-6 flex-row">
+              <Image 
+                source={{ uri: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop' }} 
+                className="w-24 h-24 rounded-xl"
+                resizeMode="cover"
+              />
+              <View className="ml-4 flex-1 justify-between py-1">
+                <View>
+                  <View className="bg-gray-100 self-start px-2 py-1 rounded-md mb-1.5">
+                    <Text className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Office Space</Text>
+                  </View>
+                  <Text className="text-base font-bold text-gray-900 mb-1">Private Office A01</Text>
+                  <View className="flex-row items-center mb-1">
+                    <MapPin size={12} color="#9CA3AF" />
+                    <Text className="text-gray-400 ml-1 text-xs">FlexSpace Riyadh North, Floor 3</Text>
+                  </View>
+                </View>
+                <Text className="text-[#BFA100] font-bold">SAR 10,000</Text>
+              </View>
+            </View>
+
+            {/* Booking Details Card */}
+            <View className="bg-white p-5 rounded-2xl shadow-sm mb-6">
+              
+              {/* Header */}
+              <View className="flex-row items-center justify-between mb-6">
+                <Text className="text-lg font-bold text-gray-900">Booking Details</Text>
+                
+                {/* Custom Checkbox */}
+                <TouchableOpacity 
+                  activeOpacity={0.7}
+                  onPress={() => setUseMyInfo(!useMyInfo)}
+                  className="flex-row items-center"
+                >
+                  <View className={`w-5 h-5 rounded border ${useMyInfo ? 'bg-gray-800 border-gray-800' : 'bg-gray-100 border-gray-200'} items-center justify-center mr-2`}>
+                    {useMyInfo && <Check size={14} color="#fff" />}
+                  </View>
+                  <Text className="text-sm text-gray-500">Use My Information</Text>
+                </TouchableOpacity>
+              </View>
+
+              {/* Form Fields */}
+              <CustomInput label="Full Name" required placeholder="Enter here" />
+              
+              <CustomInput 
+                label="Phone Number" 
+                required 
+                placeholder="Enter here" 
+                keyboardType="phone-pad" 
+              />
+              
+              <CustomInput label="Company Name" placeholder="Enter here" />
+              
+              <CustomInput 
+                label="Employee Count" 
+                required 
+                placeholder="Enter here" 
+                keyboardType="numeric" 
+              />
+              
+              <CustomInput 
+                label="Request Type" 
+                required 
+                placeholder="Enter here" 
+                value={requestType}
+                icon={<ChevronDown size={20} color="#000" />}
+                isDropdown
+                onPress={() => setShowRequestModal(true)}
+              />
+              
+              <CustomInput 
+                label="Preferred Move-in Period" 
+                placeholder="Select here" 
+                value={moveInDate}
+                icon={<CalendarIcon size={20} color="#9CA3AF" />}
+                isDropdown
+                onPress={() => openCalendar('moveIn')}
+              />
+              
+              <CustomInput 
+                label="Preferred Tour Date" 
+                placeholder="Select here" 
+                value={tourDate}
+                icon={<CalendarIcon size={20} color="#9CA3AF" />}
+                isDropdown
+                onPress={() => openCalendar('tour')}
+              />
+              
+              <CustomInput 
+                label="Additional notes" 
+                placeholder="Enter here" 
+                multiline 
+              />
+
+            </View>
+
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {/* Bottom Navigation */}
+      <View className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 border-t border-gray-100">
+        <TouchableOpacity 
+          onPress={() => router.push('/booking-confirmed')}
+          className="bg-[#BFA100] w-full py-4 rounded-xl items-center justify-center"
+        >
+          <Text className="text-white font-bold text-base">Complete Booking</Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Request Type Modal */}
+      <Modal visible={showRequestModal} transparent animationType="fade">
+        <View className="flex-1 bg-black/50 justify-end">
+          <View className="bg-white rounded-t-3xl p-6 pb-10">
+            <View className="flex-row justify-between items-center mb-6">
+              <Text className="text-xl font-bold text-gray-900">Select Request Type</Text>
+              <TouchableOpacity onPress={() => setShowRequestModal(false)}>
+                <X size={24} color="#000" />
+              </TouchableOpacity>
+            </View>
+            
+            <FlatList 
+              data={requestTypeOptions}
+              keyExtractor={(item) => item}
+              renderItem={({ item }) => (
+                <TouchableOpacity 
+                  className="py-4 border-b border-gray-100 flex-row items-center justify-between"
+                  onPress={() => {
+                    setRequestType(item);
+                    setShowRequestModal(false);
+                  }}
+                >
+                  <Text className={`text-base ${requestType === item ? 'text-[#BFA100] font-bold' : 'text-gray-700'}`}>
+                    {item}
+                  </Text>
+                  {requestType === item && <Check size={20} color="#BFA100" />}
+                </TouchableOpacity>
+              )}
+            />
+          </View>
+        </View>
+      </Modal>
+
+      {/* Calendar Modal */}
+      <Modal visible={showCalendarModal} transparent animationType="fade">
+        <View className="flex-1 bg-black/50 justify-center px-4">
+          <View className="bg-white rounded-3xl p-4">
+            <View className="flex-row justify-between items-center mb-4 px-2">
+              <Text className="text-lg font-bold text-gray-900">
+                {activeDateField === 'moveIn' ? 'Select Move-in Date' : 'Select Tour Date'}
+              </Text>
+              <TouchableOpacity onPress={() => setShowCalendarModal(false)}>
+                <X size={24} color="#000" />
+              </TouchableOpacity>
+            </View>
+            <Calendar
+              onDayPress={handleDateSelect}
+              markedDates={{
+                [(activeDateField === 'moveIn' ? moveInDate : tourDate)]: { selected: true, selectedColor: '#BFA100' }
+              }}
+              theme={{
+                todayTextColor: '#BFA100',
+                arrowColor: '#000',
+              }}
+            />
+          </View>
+        </View>
+      </Modal>
+
+    </SafeAreaView>
+  );
+}
+
+// Subcomponents
+function CustomInput({ label, required, placeholder, value, icon, multiline, keyboardType, isDropdown, onPress }: any) {
+  return (
+    <View className="mb-4">
+      <Text className="text-gray-600 text-sm mb-2">
+        {label}{required && <Text className="text-red-500">*</Text>}
+      </Text>
+      
+      {isDropdown ? (
+        <TouchableOpacity 
+          activeOpacity={0.7}
+          onPress={onPress}
+          className="bg-[#FAFAFA] rounded-xl px-4 h-12 flex-row items-center border border-gray-100"
+        >
+          <Text className={`flex-1 ${value ? 'text-gray-900' : 'text-[#9CA3AF]'}`}>
+            {value || placeholder}
+          </Text>
+          {icon}
+        </TouchableOpacity>
+      ) : (
+        <View className={`bg-[#FAFAFA] rounded-xl px-4 flex-row items-center border border-gray-100 ${multiline ? 'py-3 h-24 items-start' : 'h-12'}`}>
+          <TextInput
+            placeholder={placeholder}
+            placeholderTextColor="#9CA3AF"
+            value={value}
+            className="flex-1 text-gray-900 focus:outline-none focus:ring-0 outline-none"
+            style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
+            multiline={multiline}
+            keyboardType={keyboardType}
+            textAlignVertical={multiline ? 'top' : 'center'}
+          />
+          {icon && <View className="ml-2">{icon}</View>}
+        </View>
+      )}
+    </View>
+  );
+}
