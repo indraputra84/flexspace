@@ -27,7 +27,7 @@ const Section = ({ title, children }: { title: string, children: React.ReactNode
 
 export default function HomeScreen() {
   const router = useRouter();
-  const [spaceType, setSpaceType] = useState('Coworking Desk');
+  const [spaceType, setSpaceType] = useState('Full Day Pass');
   const [capacityState, setCapacityState] = useState('1-2 People');
   const [selectedCategory, setSelectedCategory] = useState('1'); // 1 = Meeting Rooms, 2 = Office Spaces, 3 = Full-Day Pass
   const { buildings, fetchBuildings } = useBuildingStore();

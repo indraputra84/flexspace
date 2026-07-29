@@ -2,12 +2,15 @@ import React, { useState } from 'react';
 import { View, Text, Pressable, Modal, TouchableWithoutFeedback, ScrollView } from 'react-native';
 import { Building2, Users, Calendar, ChevronDown, Check } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import { Calendar as RNCalendar } from 'react-native-calendars';
+import { useBuildingStore } from '@/store/buildingStore';
+import { useRoomStore } from '@/store/roomStore';
+import { useEffect } from 'react';
 
 const SPACE_TYPES = [
   'Full Day Pass',
   'Room Meeting Booking',
-  'Office Space',
-  'Coworking Desk'
+  'Office Space'
 ];
 
 const CAPACITIES = [
@@ -25,15 +28,35 @@ interface SearchCardProps {
 }
 
 export function SearchCard({ 
-  spaceType = 'Coworking Desk', 
-  setSpaceType, 
+  spaceType = 'Full Day Pass', 
+  setSpaceType,  
   capacity = '1-2 People', 
   setCapacity 
 }: SearchCardProps) {
   const router = useRouter();
   
+  const { buildings, fetchBuildings } = useBuildingStore();
+  const { rooms, fetchRooms } = useRoomStore();
+  
+  useEffect(() => {
+    fetchBuildings();
+    fetchRooms();
+  }, []);
+  
   const [showSpaceModal, setShowSpaceModal] = useState(false);
   const [showCapacityModal, setShowCapacityModal] = useState(false);
+  const [showWhenModal, setShowWhenModal] = useState(false);
+  
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+  const [selectedDate, setSelectedDate] = useState(today);
+  const [selectedTime, setSelectedTime] = useState('09:00');
+
+  const formatDisplayDate = () => {
+    if (selectedDate === today) return `Today, ${selectedTime}`;
+    const dateObj = new Date(selectedDate);
+    const dateStr = dateObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return `${dateStr}, ${selectedTime}`;
+  };
 
   return (
     <>
@@ -73,26 +96,41 @@ export function SearchCard({
         </Pressable>
 
         {/* When */}
-        <View className="flex-row items-center py-3 px-2 -mx-2">
+        <Pressable 
+          onPress={() => setShowWhenModal(true)}
+          className="flex-row items-center py-3 px-2 -mx-2 active:bg-gray-50 rounded-lg mb-2"
+        >
           <Calendar color="#6b7280" size={22} />
           <View className="ml-4 flex-1">
             <Text className="text-[10px] text-[#747878] leading-2.5 uppercase tracking-wider">
               When
             </Text>
             <View className="flex-row items-center mt-1">
-              <Text className="text-[#151C27] text-sm font-medium">Today, 09:00</Text>
+              <Text className="text-[#151C27] text-sm font-medium">{formatDisplayDate()}</Text>
+              <ChevronDown color="#6b7280" size={16} className="ml-1" />
             </View>
           </View>
-        </View>
+        </Pressable>
 
         {/* CTA Button */}
           <Pressable 
             className="bg-black w-full py-4 rounded-lg items-center shadow-sm shadow-black/10 active:opacity-80"
             onPress={() => {
               if (spaceType === 'Room Meeting Booking') {
-                router.push('/meeting-room-details' as never);
+                const availableRooms = rooms.length > 0 ? rooms : [{id: '1'}]; // fallback
+                const randomRoom = availableRooms[Math.floor(Math.random() * availableRooms.length)];
+                router.push(`/specific-room-details?id=${randomRoom.id}` as never);
+              } else if (spaceType === 'Office Space') {
+                const officeBuildings = buildings.filter(b => b.category === 'Office Spaces');
+                const list = officeBuildings.length > 0 ? officeBuildings : buildings;
+                const randomBldg = list[Math.floor(Math.random() * list.length)];
+                router.push(`/office-space-details-new?id=${randomBldg.id}` as never);
               } else {
-                router.push('/workspace-details' as never);
+                // Full Day Pass
+                const fdpBuildings = buildings.filter(b => b.category === 'Full Day Pass');
+                const list = fdpBuildings.length > 0 ? fdpBuildings : buildings;
+                const randomBldg = list[Math.floor(Math.random() * list.length)];
+                router.push(`/details?id=${randomBldg.id}` as never);
               }
             }}
           >
@@ -151,6 +189,51 @@ export function SearchCard({
               </Pressable>
             ))}
           </View>
+        </Pressable>
+      </Modal>
+
+      {/* When Dropdown Modal */}
+      <Modal visible={showWhenModal} transparent animationType="slide">
+        <Pressable 
+          className="flex-1 bg-black/30 justify-end"
+          onPress={() => setShowWhenModal(false)}
+        >
+          <Pressable className="bg-white rounded-t-3xl p-5 pb-8" onPress={e => e.stopPropagation()}>
+            <Text className="text-lg font-bold text-center mb-4">Select Date & Time</Text>
+            
+            <RNCalendar
+              onDayPress={(day: any) => setSelectedDate(day.dateString)}
+              markedDates={{
+                [selectedDate]: { selected: true, selectedColor: '#000' }
+              }}
+              minDate={today}
+              theme={{
+                todayTextColor: '#B5950B',
+                arrowColor: '#000',
+              }}
+              style={{ marginBottom: 20 }}
+            />
+            
+            <Text className="text-sm font-bold text-gray-900 mb-3">Select Time</Text>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mb-4">
+               {['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00'].map(t => (
+                 <Pressable 
+                   key={t}
+                   onPress={() => setSelectedTime(t)}
+                   className={`mr-2 px-4 py-2 rounded-xl border ${selectedTime === t ? 'border-black bg-black' : 'border-gray-200 bg-[#F8F9FA]'}`}
+                 >
+                   <Text className={`${selectedTime === t ? 'text-white font-bold' : 'text-gray-600'}`}>{t}</Text>
+                 </Pressable>
+               ))}
+            </ScrollView>
+            
+            <Pressable 
+              className="mt-2 bg-black py-4 rounded-xl items-center active:opacity-80"
+              onPress={() => setShowWhenModal(false)}
+            >
+              <Text className="text-white font-bold text-sm">Apply Selection</Text>
+            </Pressable>
+          </Pressable>
         </Pressable>
       </Modal>
     </>

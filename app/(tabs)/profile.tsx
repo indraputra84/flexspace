@@ -5,16 +5,31 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MapPin, PencilLine, MoreHorizontal, Plus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { useAuthStore } from '../../store/authStore';
+import { useTransactionStore } from '../../store/transactionStore';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   
   const { user, fetchProfile, isLoading, logout } = useAuthStore();
+  const { transactions, fetchUserTransactions } = useTransactionStore();
 
   useEffect(() => {
     fetchProfile();
   }, []);
+
+  useEffect(() => {
+    if (user?.id) {
+      fetchUserTransactions(user.id);
+    }
+  }, [user?.id, fetchUserTransactions]);
+
+  const totalBookings = transactions.length;
+  const totalSpend = transactions.reduce((acc, t) => acc + (t.totalPrice || 0), 0);
+  const totalTimeHours = Math.round(transactions.reduce((acc, t) => {
+    const diff = new Date(t.endDate).getTime() - new Date(t.startDate).getTime();
+    return acc + (diff > 0 ? diff / 3600000 : 0);
+  }, 0));
 
   if (isLoading && !user) {
     return (
@@ -64,15 +79,15 @@ export default function ProfileScreen() {
         {/* Quick Summary Floating Card */}
         <View className="bg-white rounded-[24px] mx-5 p-5 flex-row justify-between shadow-sm shadow-black/5 -mt-10">
           <View className="items-center justify-center flex-1 border-r border-gray-100 py-1">
-            <Text className="text-[#151C27] text-2xl font-bold mb-1">0</Text>
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">{totalBookings}</Text>
             <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">Bookings</Text>
           </View>
           <View className="items-center justify-center flex-1 border-r border-gray-100 py-1">
-            <Text className="text-[#151C27] text-2xl font-bold mb-1">0h</Text>
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">{totalTimeHours}h</Text>
             <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">Total Time</Text>
           </View>
           <View className="items-center justify-center flex-1 py-1">
-            <Text className="text-[#151C27] text-2xl font-bold mb-1">0</Text>
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">{totalSpend}</Text>
             <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">SAR Spend</Text>
           </View>
         </View>
