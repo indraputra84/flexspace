@@ -55,7 +55,7 @@ export default function VerifyScreen() {
             </View>
 
             {/* Title & Subtitle */}
-            <Text className="text-black text-2xl font-semibold mb-3 text-center leading-[180%]">
+            <Text className="text-black text-2xl font-semibold mb-3 text-center" style={{ lineHeight: 43 }}>
               Verify Your Number
             </Text>
             
@@ -69,7 +69,7 @@ export default function VerifyScreen() {
             {/* OTP Boxes */}
             <View className="flex-row justify-center items-center gap-3 w-full mb-8">
               {code.map((digit, index) => (
-                <View key={index} className="flex-1 aspect-[4/5] bg-[#F9FAFB] rounded-2xl justify-center items-center">
+                <View key={index} className="flex-1 bg-[#F9FAFB] rounded-2xl justify-center items-center" style={{ aspectRatio: 0.8 }}>
                   <TextInput
                     ref={(ref: TextInput | null) => { inputRefs.current[index] = ref; }}
                     value={digit}
@@ -77,7 +77,14 @@ export default function VerifyScreen() {
                     onKeyPress={(e) => handleKeyPress(e, index)}
                     keyboardType="number-pad"
                     maxLength={1}
-                    className="w-full h-full text-center text-2xl font-bold text-black"
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      textAlign: 'center',
+                      fontSize: 24,
+                      fontWeight: 'bold',
+                      color: 'black'
+                    }}
                   />
                 </View>
               ))}
@@ -106,7 +113,7 @@ export default function VerifyScreen() {
             <View className="w-full h-[1px] bg-[#F1F3F5] mb-6" />
             <View className="flex-row items-center justify-center">
               <Shield size={18} color="#000" className="mr-3" />
-              <Text className="text-black text-[10px] font-semibold tracking-[2px] uppercase">
+              <Text className="text-black text-[10px] font-semibold uppercase" style={{ letterSpacing: 2 }}>
                 SECURE VERIFICATION BY FLEXSPACE
               </Text>
             </View>
