@@ -218,7 +218,7 @@ export default function SpecificRoomDetailsScreen() {
         </View>
         <Pressable 
           onPress={() => router.push('/checkout' as never)}
-          className="bg-black px-6 py-3.5 rounded-xl active:bg-[#725a29]"
+          className="bg-black px-6 py-3.5 rounded-xl active:bg-black"
         >
           <Text className="text-white font-bold text-sm">Proceed to Checkout</Text>
         </Pressable>
