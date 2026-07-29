@@ -6,9 +6,11 @@ export const flexspaceSchema = pgSchema('flexspace');
 
 export const users = flexspaceSchema.table('users', {
   id: uuid('id').defaultRandom().primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(),
+  name: varchar('name', { length: 255 }), // Made nullable
   phoneNumber: varchar('phone_number', { length: 50 }).notNull().unique(),
   email: varchar('email', { length: 255 }).unique(),
+  preferredLanguage: varchar('preferred_language', { length: 50 }).default('English'),
+  location: varchar('location', { length: 255 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

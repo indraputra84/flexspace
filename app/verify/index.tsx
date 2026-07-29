@@ -1,12 +1,17 @@
-import React, { useRef, useState } from "react";
-import { View, Text, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView, TextInput } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowRight, Shield } from "lucide-react-native";
+import React, { useRef, useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useAuthStore } from "../../store/authStore";
 
 export default function VerifyScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const phoneNumber = params.phone as string || "+966 5X XXX XXXX";
+
+  const { verifyOTP, isLoading, error } = useAuthStore();
   const [code, setCode] = useState(["", "", "", "", "", ""]);
   const inputRefs = useRef<Array<TextInput | null>>([]);
 
@@ -26,24 +31,40 @@ export default function VerifyScreen() {
     }
   };
 
+  const handleVerify = async () => {
+    const otp = code.join("");
+    if (otp.length < 6) return;
+
+    const success = await verifyOTP(params.phone as string || '000', otp);
+    if (success) {
+      router.replace("/(tabs)");
+    } else {
+      // Small timeout to allow Zustand to update the error state
+      setTimeout(() => {
+        const currentError = useAuthStore.getState().error;
+        alert(currentError || "Invalid OTP");
+      }, 100);
+    }
+  };
+
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === "ios" ? "padding" : "height"} 
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1 bg-white"
     >
-      <ScrollView 
-        contentContainerStyle={{ 
-          flexGrow: 1, 
+      <ScrollView
+        contentContainerStyle={{
+          flexGrow: 1,
           paddingTop: Math.max(insets.top + 40, 60),
           paddingBottom: Math.max(insets.bottom + 20, 40)
-        }} 
+        }}
         bounces={false}
       >
         <View className="flex-1 px-8 flex-col justify-between">
-          
+
           {/* Main Content Area */}
           <View className="items-center w-full">
-            
+
             {/* Logo */}
             <View className="bg-black w-20 h-20 rounded-[20px] flex-col items-center justify-center relative mb-10 shadow-sm">
               {/* 3 dots in triangle */}
@@ -58,12 +79,12 @@ export default function VerifyScreen() {
             <Text className="text-black text-2xl font-semibold mb-3 text-center" style={{ lineHeight: 43 }}>
               Verify Your Number
             </Text>
-            
+
             <Text className="text-black/50 text-sm mb-1 text-center">
               We've sent a 6-digit code to
             </Text>
             <Text className="text-black text-sm mb-10 text-center">
-              +966 5X XXX XXXX
+              {phoneNumber}
             </Text>
 
             {/* OTP Boxes */}
@@ -98,12 +119,13 @@ export default function VerifyScreen() {
 
             {/* Verify Button */}
             <TouchableOpacity
-              onPress={() => router.replace("/(tabs)")}
+              onPress={handleVerify}
+              disabled={isLoading}
               className="w-full bg-black rounded-[14px] py-3.5 flex-row items-center justify-center mb-8"
               activeOpacity={0.8}
             >
-              <Text className="text-white text-base font-semibold mr-2">Verify & Continue</Text>
-              <ArrowRight size={20} color="#fff" />
+              <Text className="text-white text-base font-semibold mr-2">{isLoading ? "Verifying..." : "Verify & Continue"}</Text>
+              {!isLoading && <ArrowRight size={20} color="#fff" />}
             </TouchableOpacity>
 
           </View>

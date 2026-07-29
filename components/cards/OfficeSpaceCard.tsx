@@ -41,6 +41,7 @@ export function OfficeSpaceCard({
         <Image
           source={{ uri: image }}
           className="w-full h-full"
+          style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />
         {available && (

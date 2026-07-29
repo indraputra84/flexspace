@@ -4,11 +4,27 @@ import { Image } from "expo-image";
 import { ChevronDown, ArrowRight, User } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { useAuthStore } from "../../store/authStore";
 
 export default function LoginScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const [phoneNumber, setPhoneNumber] = React.useState("");
+  
+  const { requestOTP, isLoading } = useAuthStore();
+
+  const handleSendOTP = async () => {
+    if (!phoneNumber) return;
+    const success = await requestOTP(phoneNumber);
+    if (success) {
+      router.push({ pathname: "/verify", params: { phone: phoneNumber } } as any);
+    } else {
+      // Allow moving to verify screen for testing even if backend fails
+      alert("Note: Proceeding to verify screen for testing despite backend failure.");
+      router.push({ pathname: "/verify", params: { phone: phoneNumber } } as any);
+    }
+  };
 
   return (
     <KeyboardAvoidingView 
@@ -73,6 +89,8 @@ export default function LoginScreen() {
                       className="text-base text-black font-inter flex-1 py-0 outline-none"
                       style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
                       keyboardType="phone-pad"
+                      value={phoneNumber}
+                      onChangeText={setPhoneNumber}
                     />
                   </View>
                 </View>
@@ -80,12 +98,13 @@ export default function LoginScreen() {
 
               {/* Send OTP Button */}
               <TouchableOpacity
-                onPress={() => router.push("/verify" as any)}
+                onPress={handleSendOTP}
+                disabled={isLoading}
                 className="w-full bg-black rounded-[14px] py-4 flex-row items-center justify-center mb-8"
                 activeOpacity={0.8}
               >
-                <Text className="text-white text-base font-bold mr-2">Send OTP</Text>
-                <ArrowRight size={20} color="#fff" />
+                <Text className="text-white text-base font-bold mr-2">{isLoading ? "Sending..." : "Send OTP"}</Text>
+                {!isLoading && <ArrowRight size={20} color="#fff" />}
               </TouchableOpacity>
 
               {/* OR Separator */}

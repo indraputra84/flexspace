@@ -1,11 +1,14 @@
 import { Elysia } from "elysia";
 import { swagger } from "@elysiajs/swagger";
+import { cors } from "@elysiajs/cors";
 import { userRoutes } from "./routes/userRoutes";
 import { buildingRoutes } from "./routes/buildingRoutes";
 import { roomRoutes } from "./routes/roomRoutes";
 import { transactionRoutes } from "./routes/transactionRoutes";
+import { authRoutes } from "./routes/authRoutes";
 
 export const app = new Elysia()
+  .use(cors())
   .use(swagger({
     documentation: {
       info: {
@@ -15,6 +18,7 @@ export const app = new Elysia()
     }
   }))
   .get("/", () => "Welcome to Flexspace API")
+  .use(authRoutes)
   .use(userRoutes)
   .use(buildingRoutes)
   .use(roomRoutes)
