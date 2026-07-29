@@ -97,20 +97,20 @@ export default function HomeScreen() {
         {selectedCategory === '3' && (
           <>
             <View className="w-[320px]">
-              <FullDayPassCard
+              <FullDayPassCard 
+                onPress={() => router.push('/details' as never)}
                 image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
                 title="Skyline Executive Suite"
                 price="450"
-                onPress={() => router.push('/office-space-details-new' as never)}
               />
             </View>
             <View className="w-[320px]">
-              <FullDayPassCard
+              <FullDayPassCard 
+                onPress={() => router.push('/details' as never)}
                 image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
                 title="Private Office A01"
                 capacity="8 people"
                 price="450"
-                onPress={() => router.push('/office-space-details-new' as never)}
               />
             </View>
           </>
@@ -123,7 +123,7 @@ export default function HomeScreen() {
             image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
             title="Private Office A01"
             price="450"
-            onPress={() => router.push('/office-space-details-new' as never)}
+            onPress={() => router.push('/details' as never)}
           />
         </Section>
         

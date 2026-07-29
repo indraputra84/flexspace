@@ -80,21 +80,21 @@ export default function ExploreScreen() {
                 title="Private Office A01"
                 capacity="6 people"
                 price="450"
-                onPress={() => router.push('/office-space-details-new')}
+                onPress={() => router.push('/details')}
               />
               <FullDayPassCard 
                 image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
                 title="Private Office A02"
                 capacity="8 people"
                 price="450"
-                onPress={() => router.push('/office-space-details-new')}
+                onPress={() => router.push('/details')}
               />
               <FullDayPassCard 
                 image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
                 title="Private Office B01"
                 capacity="6 people"
                 price="450"
-                onPress={() => router.push('/office-space-details-new')}
+                onPress={() => router.push('/details')}
               />
             </>
           )}
