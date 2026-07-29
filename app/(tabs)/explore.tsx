@@ -1,145 +1,162 @@
-import { View, Text, ScrollView, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React, { useState } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform } from 'react-native';
+import { Search } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
+import { FullDayPassCard, OfficeSpaceCard, MeetingRoomCard } from '@/components/cards';
 
-/**
- * FlexSpace Explore Screen
- * Discover spaces with search and category browsing.
- */
+type FilterType = 'MEETING ROOM' | 'FULL DAY' | 'OFFICE';
 
-const CATEGORIES = [
-  { id: '1', emoji: '🏢', label: 'Office', active: true },
-  { id: '2', emoji: '🤝', label: 'Meeting' },
-  { id: '3', emoji: '☕', label: 'Café' },
-  { id: '4', emoji: '🎨', label: 'Studio' },
-  { id: '5', emoji: '📚', label: 'Library' },
-];
+const headerTitles: Record<FilterType, string> = {
+  'MEETING ROOM': 'Explore Meeting Room',
+  'FULL DAY': 'Explore Private Office',
+  'OFFICE': 'Explore Office Space',
+};
 
-const SPACES = [
-  {
-    id: '1',
-    name: 'Creative Hub Jakarta',
-    location: 'Sudirman, Jakarta',
-    price: 'Rp 150k/day',
-    rating: '4.9',
-    emoji: '🏙️',
-  },
-  {
-    id: '2',
-    name: 'Green Space Bali',
-    location: 'Canggu, Bali',
-    price: 'Rp 120k/day',
-    rating: '4.8',
-    emoji: '🌴',
-  },
-  {
-    id: '3',
-    name: 'Tech Lounge Bandung',
-    location: 'Dago, Bandung',
-    price: 'Rp 80k/day',
-    rating: '4.7',
-    emoji: '💻',
-  },
-  {
-    id: '4',
-    name: 'Urban Studio Surabaya',
-    location: 'Tunjungan, Surabaya',
-    price: 'Rp 100k/day',
-    rating: '4.6',
-    emoji: '🎯',
-  },
-];
+const sectionTitles: Record<FilterType, { title: string; subtitle: string }> = {
+  'MEETING ROOM': { title: 'Meeting Rooms', subtitle: '18 meeting rooms available in your area' },
+  'FULL DAY': { title: 'One Full Day Pass', subtitle: '42 exclusive offices available in your area' },
+  'OFFICE': { title: 'Office Spaces', subtitle: '25 private offices available in your area' },
+};
 
 export default function ExploreScreen() {
+  const router = useRouter();
+  const [activeFilter, setActiveFilter] = useState<FilterType>('FULL DAY');
+
   return (
-    <SafeAreaView className="flex-1 bg-surface-900">
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View className="px-6 pt-4 pb-2">
-          <Text className="text-white text-2xl font-bold">Explore</Text>
-          <Text className="text-surface-300 text-sm mt-1">Find your ideal workspace</Text>
+    <View className="flex-1 bg-[#FAFAFA]">
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        
+        {/* Dark Header Section */}
+        <View className="bg-black pt-20 pb-28 px-6 rounded-b-[40px] relative overflow-hidden">
+          <Text className="text-white text-[28px] font-bold">{headerTitles[activeFilter]}</Text>
         </View>
 
-        {/* Search Bar */}
-        <View className="px-6 my-4">
-          <Pressable className="bg-surface-700 rounded-2xl px-4 py-3.5 flex-row items-center gap-3 active:bg-surface-600">
-            <Text className="text-lg">🔍</Text>
-            <Text className="text-surface-400 text-sm flex-1">Search spaces, locations...</Text>
-            <View className="bg-primary-600 rounded-lg px-2.5 py-1">
-              <Text className="text-white text-xs font-medium">Filter</Text>
-            </View>
-          </Pressable>
-        </View>
-
-        {/* Categories */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="px-6 mb-6">
-          <View className="flex-row gap-2.5">
-            {CATEGORIES.map((cat) => (
-              <Pressable
-                key={cat.id}
-                className={`rounded-full px-4 py-2.5 flex-row items-center gap-2 ${
-                  cat.active
-                    ? 'bg-primary-600'
-                    : 'bg-surface-700'
-                }`}
+        {/* Floating Search Card */}
+        <View className="bg-white mx-5 -mt-20 rounded-3xl p-5 shadow-sm shadow-black/5 z-10 border border-gray-50">
+          <Text className="text-gray-900 font-bold text-sm mb-3">Search Location</Text>
+          
+          <View className="bg-[#F8F9FA] rounded-xl flex-row items-center px-4 py-3.5 mb-4 border border-transparent">
+            <Search color="#151C27" size={20} className="mr-3" />
+            <TextInput 
+              placeholder="Search here" 
+              placeholderTextColor="#9CA3AF" 
+              className="flex-1 text-[#151C27] text-sm outline-none" 
+              style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}} 
+            />
+          </View>
+          
+          <View className="flex-row justify-between mb-5">
+            {(['MEETING ROOM', 'FULL DAY', 'OFFICE'] as FilterType[]).map((filter) => (
+              <TouchableOpacity 
+                key={filter}
+                onPress={() => setActiveFilter(filter)}
+                className={`px-3 py-2.5 rounded-lg flex-1 mx-1 items-center justify-center ${activeFilter === filter ? 'bg-black shadow-sm' : 'bg-[#FAFAFA]'}`}
               >
-                <Text className="text-base">{cat.emoji}</Text>
-                <Text
-                  className={`text-sm font-medium ${
-                    cat.active ? 'text-white' : 'text-surface-200'
-                  }`}
-                >
-                  {cat.label}
+                <Text className={`text-[10px] font-bold tracking-wider ${activeFilter === filter ? 'text-white' : 'text-gray-500'}`}>
+                  {filter}
                 </Text>
-              </Pressable>
+              </TouchableOpacity>
             ))}
           </View>
-        </ScrollView>
-
-        {/* Popular Spaces */}
-        <View className="px-6 mb-4">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-white font-semibold text-base">Popular Spaces</Text>
-            <Pressable>
-              <Text className="text-primary-400 text-sm font-medium">See All</Text>
-            </Pressable>
-          </View>
-
-          <View className="gap-3">
-            {SPACES.map((space) => (
-              <Pressable
-                key={space.id}
-                className="bg-surface-800 rounded-2xl p-4 flex-row items-center gap-4 active:bg-surface-700"
-              >
-                {/* Emoji Avatar */}
-                <View className="w-14 h-14 rounded-xl bg-surface-700 items-center justify-center">
-                  <Text className="text-2xl">{space.emoji}</Text>
-                </View>
-
-                {/* Info */}
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{space.name}</Text>
-                  <Text className="text-surface-300 text-xs mt-0.5">📍 {space.location}</Text>
-                  <View className="flex-row items-center gap-3 mt-1.5">
-                    <Text className="text-primary-400 text-xs font-semibold">{space.price}</Text>
-                    <View className="flex-row items-center gap-1">
-                      <Text className="text-xs">⭐</Text>
-                      <Text className="text-warning text-xs font-medium">{space.rating}</Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Action */}
-                <Pressable className="bg-primary-600/20 rounded-xl p-2.5 active:bg-primary-600/40">
-                  <Text className="text-primary-400 text-xs font-semibold">Book</Text>
-                </Pressable>
-              </Pressable>
-            ))}
-          </View>
+          
+          <TouchableOpacity className="bg-black w-full py-4 rounded-xl items-center justify-center shadow-sm">
+            <Text className="text-white font-bold text-sm">Search Result</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Bottom spacer */}
-        <View className="h-6" />
+        {/* Section Title */}
+        <View className="px-6 mt-8 mb-5">
+          <Text className="text-[20px] font-bold text-gray-900 mb-1.5">{sectionTitles[activeFilter].title}</Text>
+          <Text className="text-[13px] text-gray-500">{sectionTitles[activeFilter].subtitle}</Text>
+        </View>
+
+        {/* Cards by Filter */}
+        <View className="px-5" style={{ gap: 20 }}>
+
+          {activeFilter === 'FULL DAY' && (
+            <>
+              <FullDayPassCard 
+                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+                title="Private Office A01"
+                capacity="6 people"
+                price="450"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+              <FullDayPassCard 
+                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
+                title="Private Office A02"
+                capacity="8 people"
+                price="450"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+              <FullDayPassCard 
+                image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
+                title="Private Office B01"
+                capacity="6 people"
+                price="450"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+            </>
+          )}
+
+          {activeFilter === 'OFFICE' && (
+            <>
+              <OfficeSpaceCard 
+                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+                title="Private Office A01"
+                price="4,500"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+              <OfficeSpaceCard 
+                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
+                title="Private Office B02"
+                capacity="8 people"
+                price="5,200"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+              <OfficeSpaceCard 
+                image="https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop"
+                title="Executive Suite C01"
+                capacity="12 people"
+                amenities={['Fiber Wi-Fi', 'Meeting Room', 'Pantry']}
+                price="7,800"
+                onPress={() => router.push('/office-space-details-new')}
+              />
+            </>
+          )}
+
+          {activeFilter === 'MEETING ROOM' && (
+            <>
+              <MeetingRoomCard 
+                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+                title="Meeting Room 3"
+                price="200"
+                onPress={() => router.push('/meeting-room-details' as never)}
+              />
+              <MeetingRoomCard 
+                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
+                title="Meeting Room 5"
+                size="35 m²"
+                capacity="12 people"
+                price="280"
+                onPress={() => router.push('/meeting-room-details' as never)}
+              />
+              <MeetingRoomCard 
+                image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
+                title="Boardroom A"
+                size="50 m²"
+                operatingHours="07:00–22:00"
+                capacity="20 people"
+                facilities={['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference', 'Sound System']}
+                price="350"
+                onPress={() => router.push('/meeting-room-details' as never)}
+              />
+            </>
+          )}
+
+        </View>
+        
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

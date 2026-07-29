@@ -212,11 +212,11 @@ export default function WorkspaceDetailsScreen() {
             <View className="flex-row items-center justify-between border-t border-gray-100 pt-5">
               <Text className="text-gray-900 font-bold text-base">Room Quantity</Text>
               <View className="flex-row items-center gap-4">
-                <Pressable className="bg-gold w-8 h-8 rounded items-center justify-center">
+                <Pressable className="bg-black w-8 h-8 rounded items-center justify-center">
                   <Plus color="#fff" size={16} />
                 </Pressable>
                 <Text className="text-gray-900 font-bold text-base">1</Text>
-                <Pressable className="bg-gold w-8 h-8 rounded items-center justify-center">
+                <Pressable className="bg-black w-8 h-8 rounded items-center justify-center">
                   <Minus color="#fff" size={16} />
                 </Pressable>
               </View>
@@ -235,7 +235,7 @@ export default function WorkspaceDetailsScreen() {
         </View>
         <Pressable 
           onPress={() => router.push('/checkout' as never)}
-          className="bg-gold px-6 py-3.5 rounded-xl active:bg-gold-hover"
+          className="bg-black px-6 py-3.5 rounded-xl active:opacity-80"
         >
           <Text className="text-white font-bold text-sm">Proceed to Checkout</Text>
         </Pressable>

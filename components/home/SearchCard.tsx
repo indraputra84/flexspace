@@ -37,7 +37,7 @@ export function SearchCard({
 
   return (
     <>
-      <View className="bg-white mx-5 rounded-3xl p-5 shadow-lg shadow-black/10 -mt-16 z-20">
+      <View className="bg-white mx-5 rounded-3xl py-5 px-6 shadow-black/10 -mt-16 z-20">
         {/* Type of Space */}
         <Pressable 
           onPress={() => setShowSpaceModal(true)}
@@ -45,11 +45,11 @@ export function SearchCard({
         >
           <Building2 color="#6b7280" size={22} />
           <View className="ml-4 flex-1">
-            <Text className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+            <Text className="text-xs text-[#747878] leading-2.5 uppercase tracking-wider">
               Type of Space
             </Text>
             <View className="flex-row items-center mt-1">
-              <Text className="text-gray-800 text-sm font-medium">{spaceType}</Text>
+              <Text className="text-[#151C27] text-sm font-medium">{spaceType}</Text>
               <ChevronDown color="#6b7280" size={16} className="ml-1" />
             </View>
           </View>
@@ -62,11 +62,11 @@ export function SearchCard({
         >
           <Users color="#6b7280" size={22} />
           <View className="ml-4 flex-1">
-            <Text className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+            <Text className="text-[10px] text-[#747878] leading-2.5 uppercase tracking-wider">
               Capacity
             </Text>
             <View className="flex-row items-center mt-1">
-              <Text className="text-gray-800 text-sm font-medium">{capacity}</Text>
+              <Text className="text-[#151C27] text-sm font-medium">{capacity}</Text>
               <ChevronDown color="#6b7280" size={16} className="ml-1" />
             </View>
           </View>
@@ -76,18 +76,18 @@ export function SearchCard({
         <View className="flex-row items-center py-3 px-2 -mx-2">
           <Calendar color="#6b7280" size={22} />
           <View className="ml-4 flex-1">
-            <Text className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">
+            <Text className="text-[10px] text-[#747878] leading-2.5 uppercase tracking-wider">
               When
             </Text>
             <View className="flex-row items-center mt-1">
-              <Text className="text-gray-800 text-sm font-medium">Today, 09:00</Text>
+              <Text className="text-[#151C27] text-sm font-medium">Today, 09:00</Text>
             </View>
           </View>
         </View>
 
         {/* CTA Button */}
           <Pressable 
-            className="bg-gold w-full py-4 rounded-xl items-center shadow-sm shadow-black/10 active:bg-gold-hover"
+            className="bg-black w-full py-4 rounded-lg items-center shadow-sm shadow-black/10 active:opacity-80"
             onPress={() => {
               if (spaceType === 'Room Meeting Booking') {
                 router.push('/meeting-room-details' as never);
@@ -96,7 +96,7 @@ export function SearchCard({
               }
             }}
           >
-            <Text className="text-white font-bold text-sm">View Details</Text>
+            <Text className="text-white font-semibold text-base leading-5">Find Space</Text>
           </Pressable>
       </View>
 

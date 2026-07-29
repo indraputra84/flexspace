@@ -228,7 +228,7 @@ export default function OfficeSpaceDetailsScreen() {
         </View>
         <Pressable 
           onPress={() => router.push('/checkout' as never)}
-          className="bg-gold px-6 py-3.5 rounded-xl active:bg-gold-hover"
+          className="bg-black px-6 py-3.5 rounded-xl active:opacity-80"
         >
           <Text className="text-white font-bold text-sm">Proceed to Checkout</Text>
         </Pressable>

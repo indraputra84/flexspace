@@ -1,68 +1,44 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import QRCode from 'react-native-qrcode-svg';
-import { CheckCircle2, FileText, Share2 } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { View, Text, TouchableOpacity, SafeAreaView } from 'react-native';
+import { Check } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
 
-export default function BookingConfirmedScreen() {
+export default function BookingConfirmed() {
   const router = useRouter();
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
+    <SafeAreaView className="flex-1 bg-white">
+      <Stack.Screen options={{ headerShown: false }} />
       
-      <View className="flex-1 items-center justify-center px-8">
+      {/* Centered Content */}
+      <View className="flex-1 items-center justify-center px-6">
         
-        {/* QR Code Section */}
-        <View className="mb-10 items-center justify-center relative">
-          <QRCode
-            value="https://youtube.com"
-            size={200}
-            color="black"
-            backgroundColor="white"
-          />
-          {/* Custom Center Logo Overlay */}
-          <View className="absolute bg-white p-3 rounded-full shadow-sm shadow-black/10">
-            <View className="bg-[#e4d5bc] w-12 h-12 rounded-full items-center justify-center">
-              <CheckCircle2 color="#8B6E32" size={24} fill="#8B6E32" stroke="white" />
-            </View>
+        {/* Icon Circle */}
+        <View className="w-[100px] h-[100px] bg-[#F6F4EF] rounded-full items-center justify-center mb-6">
+          <View className="w-[50px] h-[50px] bg-[#8B6B23] rounded-full items-center justify-center">
+            <Check size={28} color="#fff" strokeWidth={3} />
           </View>
         </View>
 
-        {/* Text Section */}
-        <Pressable onPress={() => router.replace("/")}>
-          <Text className="text-[#151C27] text-2xl font-bold mb-4">
-            Booking Confirmed!
-          </Text>
-        </Pressable>
-        
-        <Text className="text-[#6b7280] text-sm text-center leading-relaxed">
-          Your premium workspace is ready for you. {"We've"} sent a copy of your receipt to your email.
+        {/* Text */}
+        <Text className="text-2xl font-bold text-gray-900 mb-4 text-center">
+          Booking Confirmed!
         </Text>
-
-      </View>
-
-      {/* Bottom Actions */}
-      <View className="px-5 pb-8">
+        <Text className="text-[15px] text-gray-400 text-center leading-6 px-6">
+          Your premium workspace is ready for you. We've sent a copy of your receipt to your email.
+        </Text>
         
-        <Pressable className="bg-[#8B6E32] flex-row items-center justify-center py-4 rounded-xl mb-4 active:bg-[#725a29]">
-          <FileText color="white" size={18} className="mr-2" />
-          <Text className="text-white font-bold text-sm">See Booking Details</Text>
-        </Pressable>
-
-        <Pressable className="bg-white border-2 border-[#8B6E32] flex-row items-center justify-center py-4 rounded-xl mb-6 active:bg-gray-50">
-          <Share2 color="#8B6E32" size={18} className="mr-2" />
-          <Text className="text-[#8B6E32] font-bold text-sm">Share Booking Details</Text>
-        </Pressable>
-
-        <Pressable className="items-center mb-2">
-          <Text className="text-[#6b7280] text-sm underline">
-            View Cancellation Policy
-          </Text>
-        </Pressable>
-
       </View>
 
+      {/* Bottom Action Button */}
+      <View className="px-6 pb-8 pt-4">
+        <TouchableOpacity 
+          onPress={() => router.push('/')}
+          className="bg-black w-full py-4 rounded-xl items-center justify-center"
+        >
+          <Text className="text-white font-bold text-base">Continue Process</Text>
+        </TouchableOpacity>
+      </View>
     </SafeAreaView>
   );
 }
