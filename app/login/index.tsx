@@ -1,9 +1,18 @@
-import React from "react";
-import { View, Text, TextInput, TouchableOpacity, useWindowDimensions, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { Image } from "expo-image";
-import { ChevronDown, ArrowRight, User } from "lucide-react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
+import { ArrowRight, ChevronDown, User } from "lucide-react-native";
+import React from "react";
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 export default function LoginScreen() {
   const { width, height } = useWindowDimensions();
@@ -11,17 +20,17 @@ export default function LoginScreen() {
   const router = useRouter();
 
   return (
-    <KeyboardAvoidingView 
-      behavior={Platform.OS === "ios" ? "padding" : "height"} 
+    <KeyboardAvoidingView
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
       className="flex-1 bg-black"
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
-        <View style={{ height }} className="relative bg-black">
+        <View className="flex-1 relative bg-black">
           {/* Top Background Image */}
           <View className="absolute inset-0 w-full h-[50%]">
             <Image
               source={require("../../assets/images/onboarding-3.jpg")} // Placeholder top image
-              className="w-full h-full"
+              style={{ width: "100%", height: "100%", position: "absolute" }}
               contentFit="cover"
             />
             {/* Dark Overlay */}
@@ -31,7 +40,10 @@ export default function LoginScreen() {
           {/* Bottom Card */}
           <View
             className="absolute bottom-0 w-full bg-white rounded-t-3xl px-8 pt-10 flex-col items-center"
-            style={{ paddingBottom: Math.max(insets.bottom + 20, 40), minHeight: height * 0.65 }}
+            style={{
+              paddingBottom: Math.max(insets.bottom + 20, 40),
+              minHeight: height * 0.65,
+            }}
           >
             {/* Logo */}
             <View className="bg-black w-20 h-20 rounded-[20px] flex-col items-center justify-center relative mb-8">
@@ -56,10 +68,13 @@ export default function LoginScreen() {
               <Text className="text-[#393C41] text-sm mb-2">
                 Phone Number<Text className="text-red-500">*</Text>
               </Text>
-              
-              <View className="flex-row rounded-2xl overflow-hidden">
+
+              <View className="flex-row rounded-2xl overflow-hidden h-[54px]">
                 {/* Country Code */}
-                <TouchableOpacity className="bg-[#EAECEF] flex-row items-center px-4 py-4" activeOpacity={0.7}>
+                <TouchableOpacity
+                  className="bg-[#EAECEF] flex-row items-center px-4 h-full"
+                  activeOpacity={0.7}
+                >
                   <Text className="text-sm mr-2">🇸🇦 +966</Text>
                   <ChevronDown size={20} color="#000" />
                 </TouchableOpacity>
@@ -69,7 +84,7 @@ export default function LoginScreen() {
                   <TextInput
                     placeholder="Enter here"
                     placeholderTextColor="#A1A6AB"
-                    className="text-base text-black font-inter h-full py-0"
+                    className="text-base text-black font-inter py-0"
                     keyboardType="phone-pad"
                   />
                 </View>
@@ -82,7 +97,9 @@ export default function LoginScreen() {
               className="w-full bg-black rounded-[14px] py-[14px] flex-row items-center justify-center mb-8"
               activeOpacity={0.8}
             >
-              <Text className="text-white text-base font-bold mr-2">Send OTP</Text>
+              <Text className="text-white text-base font-bold mr-2">
+                Send OTP
+              </Text>
               <ArrowRight size={20} color="#fff" />
             </TouchableOpacity>
 
@@ -102,15 +119,18 @@ export default function LoginScreen() {
               activeOpacity={0.7}
             >
               <User size={20} color="#000" className="mr-3" />
-              <Text className="text-black text-sm font-semibold leading-5">Continue As Guest</Text>
+              <Text className="text-black text-sm font-semibold leading-5">
+                Continue As Guest
+              </Text>
             </TouchableOpacity>
 
             {/* Footer */}
             <Text className="text-center text-[#444748] text-xs leading-5 w-full font-medium">
-              By continuing, you agree to our <Text className="font-bold text-black">Terms of Service</Text> and{"\n"}
+              By continuing, you agree to our{" "}
+              <Text className="font-bold text-black">Terms of Service</Text> and
+              {"\n"}
               <Text className="font-bold text-black">Privacy Policy</Text>.
             </Text>
-
           </View>
         </View>
       </ScrollView>
