@@ -241,7 +241,10 @@ export default function DetailsScreen() {
           </Text>
           <Text className="text-[#A1A6AB] text-[11px] mt-1">October 13, 2026</Text>
         </View>
-        <TouchableOpacity className="bg-black px-6 py-3.5 rounded-xl">
+        <TouchableOpacity 
+          className="bg-black px-6 py-3.5 rounded-xl"
+          onPress={() => router.push('/checkout')}
+        >
           <Text className="text-white font-semibold text-sm">Proceed to Checkout</Text>
         </TouchableOpacity>
       </View>
