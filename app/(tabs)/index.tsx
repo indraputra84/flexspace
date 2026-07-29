@@ -1,14 +1,28 @@
 import {
   CategoryTabs,
   HeroSection,
-  PrivateSuiteCard,
-  PrivateSuiteItem,
   SearchCard,
+  PrivateSuiteCard,
 } from '@/components/home';
 import { FullDayPassCard, OfficeSpaceCard, MeetingRoomCard as MeetingRoomCardGlobal } from '@/components/cards';
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+
+const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
+  <View className="mb-4">
+    <View className="flex-row items-center justify-between px-5 mb-1">
+      <Text className="text-[#151C27] text-lg font-bold">{title}</Text>
+      <Pressable onPress={() => {}}>
+        <Text className="text-[#B5950B] font-bold text-xs">View All</Text>
+      </Pressable>
+    </View>
+    <Text className="text-gray-500 text-[11px] px-5 mb-4">42 exclusive offices available in your area</Text>
+    <View className="px-5 mb-4">
+      {children}
+    </View>
+  </View>
+);
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -25,6 +39,7 @@ export default function HomeScreen() {
         capacity={capacity}
         setCapacity={setCapacity}
       />
+      
       <CategoryTabs
         selectedCategory={selectedCategory}
         onSelectCategory={setSelectedCategory}
@@ -34,7 +49,7 @@ export default function HomeScreen() {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ paddingHorizontal: 20, gap: 16 }}
-        className="mb-6"
+        className="mb-6 mt-4"
       >
         {selectedCategory === '1' && (
           <>
@@ -102,8 +117,36 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      {/* Unconditionally show Private Suites at the bottom */}
-      <PrivateSuiteCard title="Private Suites" />
+      <View className="mt-4">
+        <Section title="One Full Day Pass">
+          <FullDayPassCard
+            image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
+            title="Private Office A01"
+            price="450"
+            onPress={() => router.push('/office-space-details-new' as never)}
+          />
+        </Section>
+        
+        <Section title="Booking Meeting Room">
+          <MeetingRoomCardGlobal
+            image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
+            title="Meeting Room 3"
+            size="28 m²"
+            capacity="10 people"
+            price="200"
+            onPress={() => router.push('/meeting-room-details' as never)}
+          />
+        </Section>
+
+        <Section title="Private Office">
+          <OfficeSpaceCard
+            image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
+            title="Private Office A01"
+            price="4,500"
+            onPress={() => router.push('/office-space-details-new' as never)}
+          />
+        </Section>
+      </View>
     </ScrollView>
   );
 }

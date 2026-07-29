@@ -24,48 +24,53 @@ export function PrivateSuiteItem({ hideHeader }: { hideHeader?: boolean }) {
         />
         
         {/* Availability Badge */}
-        <View className="absolute top-3 left-3 bg-white px-3 py-1.5 rounded-full flex-row items-center shadow-sm">
+        <View className="absolute bottom-3 left-3 bg-white px-3 py-1.5 rounded-full flex-row items-center shadow-sm">
           <View className="w-1.5 h-1.5 rounded-full bg-green-500 mr-2" />
-          <Text className="text-xs font-medium text-gray-900">Available Now</Text>
+          <Text className="text-[10px] font-bold text-gray-900 tracking-wider">AVAILABLE</Text>
         </View>
       </View>
 
-      {/* Location & Title */}
+      {/* Category text */}
+      <Text className="text-[#B5950B] text-[10px] font-bold tracking-wider mb-1 px-1 uppercase">
+        Private Office
+      </Text>
+
+      {/* Title & Location */}
       <View className="px-1 mb-3">
-        <View className="flex-row items-center mb-1">
-          <MapPin color="#9ca3af" size={12} />
-          <Text className="text-gray-400 text-xs ml-1">Mayfair, London</Text>
-        </View>
-        <Text className="text-gray-900 text-lg font-bold">
-          Foundry House Studio
+        <Text className="text-gray-900 text-lg font-bold mb-1">
+          Private Office A01
         </Text>
+        <View className="flex-row items-center">
+          <MapPin color="#9ca3af" size={12} />
+          <Text className="text-gray-400 text-xs ml-1">FlexSpace Riyadh North, Floor 3</Text>
+        </View>
       </View>
 
       {/* Feature Chips */}
       <View className="flex-row flex-wrap gap-2 px-1 mb-5">
         <View className="bg-gray-100 px-3 py-1.5 rounded-full">
-          <Text className="text-gray-600 text-xs">25 Seats</Text>
+          <Text className="text-gray-600 text-[11px] font-medium">6 people</Text>
         </View>
         <View className="bg-gray-100 px-3 py-1.5 rounded-full">
-          <Text className="text-gray-600 text-xs">Fiber Wi-Fi</Text>
+          <Text className="text-gray-600 text-[11px] font-medium">Fiber Wi-Fi</Text>
         </View>
         <View className="bg-gray-100 px-3 py-1.5 rounded-full">
-          <Text className="text-gray-600 text-xs">Private Lounge</Text>
+          <Text className="text-gray-600 text-[11px] font-medium">Private Lounge</Text>
         </View>
       </View>
 
       {/* Price & Action */}
       <View className="flex-row items-center justify-between px-1">
         <Text className="text-gray-900 text-lg font-bold">
-          SAR 1,850<Text className="text-xs font-normal text-gray-400">/mo</Text>
+          SAR 4,500<Text className="text-xs font-normal text-gray-400">/month</Text>
         </Text>
         
         <Pressable 
           onPress={() => router.push('/office-space-details-new' as never)}
-          className="bg-black rounded-xl py-3 px-5 flex-row items-center active:opacity-80"
+          className="bg-black rounded-xl py-3 px-4 flex-row items-center active:opacity-80"
         >
-          <Text className="text-white font-bold text-sm mr-2">Check the Unit</Text>
-          <ArrowRight color="#fff" size={16} />
+          <Text className="text-white font-bold text-xs mr-2">Check Details</Text>
+          <ArrowRight color="#fff" size={14} />
         </Pressable>
       </View>
     </View>
@@ -81,12 +86,12 @@ export function PrivateSuiteCard({ hideHeader = false, title = "Private Suites" 
       {!hideHeader && (
         <>
           <View className="flex-row items-center justify-between px-5 mb-1">
-            <Text className="text-[#151C27] text-xl font-semibold">{title}</Text>
+            <Text className="text-[#151C27] text-lg font-bold">{title}</Text>
             <Pressable onPress={() => router.push('/private-suites' as never)}>
-              <Text className="text-gold font-semibold text-sm underline">View All</Text>
+              <Text className="text-[#B5950B] font-bold text-xs">View All</Text>
             </Pressable>
           </View>
-          <Text className="text-[#444748] text-sm px-5 mb-4">42 exclusive offices available in your area</Text>
+          <Text className="text-gray-500 text-[11px] px-5 mb-4">42 exclusive offices available in your area</Text>
         </>
       )}
 

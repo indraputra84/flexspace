@@ -1,184 +1,162 @@
 import React from 'react';
-import { View, Text, ScrollView, Pressable } from 'react-native';
+import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { 
-  MapPin, 
-  PencilLine, 
-  MoreVertical
-} from 'lucide-react-native';
+import { MapPin, PencilLine, MoreHorizontal, Plus } from 'lucide-react-native';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
 
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-[#F9F9F9]">
       <ScrollView 
         showsVerticalScrollIndicator={false} 
-        contentContainerStyle={{ paddingBottom: 100, paddingTop: Math.max(insets.top, 16) }}
+        contentContainerStyle={{ paddingBottom: 100 }}
       >
-        
-        {/* Header Section */}
-        <View className="items-center px-5 mb-6">
-          <View className="relative mb-3 mt-6">
-            <View className="w-24 h-24 rounded-full border-4 border-white shadow-sm shadow-black/5 overflow-hidden">
-              <Image
-                source={require('../../assets/images/img-home-1.png')}
-                className="w-full h-full"
-                style={{ width: '100%', height: '100%' }}
-                contentFit="cover"
-              />
-            </View>
-            {/* Gold Member Badge */}
-            <View className="absolute -bottom-3 left-1/2 -translate-x-1/2 bg-[#F2C94C] flex-row items-center px-3 py-1 rounded-full border-2 border-white shadow-sm">
-              <View className="w-3 h-3 rounded-full border border-black items-center justify-center mr-1.5">
-                 <View className="w-1 h-1 bg-black rounded-full" />
-              </View>
-              <Text className="text-black text-[10px] font-bold">Gold Member</Text>
+        {/* Black Header with User Info */}
+        <View 
+          className="bg-black px-5 flex-row items-center w-full"
+          style={{ 
+            height: 265,
+            borderBottomLeftRadius: 16, 
+            borderBottomRightRadius: 16,
+            paddingTop: insets.top,
+          }}
+        >
+          <View className="w-16 h-16 rounded-full border border-gray-800 overflow-hidden mr-4">
+            <Image
+              source={require('../../assets/images/img-home-1.png')}
+              className="w-full h-full"
+              contentFit="cover"
+            />
+          </View>
+          <View>
+            <Text className="text-[#B5950B] text-[9px] font-bold uppercase tracking-widest mb-1">
+              PROFILE USER
+            </Text>
+            <Text className="text-white text-lg font-normal mb-1">
+              Mrs .Julian Walters
+            </Text>
+            <View className="flex-row items-center">
+              <MapPin size={12} color="#9ca3af" />
+              <Text className="text-gray-400 text-[11px] ml-1">London, UK</Text>
             </View>
           </View>
-          
-          <Text className="text-xl font-bold text-[#151C27] mt-3">Julian Walters</Text>
-          <View className="flex-row items-center mt-1 mb-6">
-            <MapPin color="#6b7280" size={12} />
-            <Text className="text-gray-500 text-xs ml-1">London, UK</Text>
-          </View>
+        </View>
 
-          {/* Action Buttons */}
-          <View className="flex-row w-full gap-3">
-            <Pressable className="flex-1 bg-white border border-gray-200 py-3.5 rounded-xl items-center active:bg-gray-50">
-              <Text className="text-[#151C27] text-sm font-semibold">Edit Profile</Text>
-            </Pressable>
-            <Pressable className="flex-1 bg-[#151C27] py-3.5 rounded-xl items-center active:bg-black">
-              <Text className="text-white text-sm font-semibold">Sign Out</Text>
-            </Pressable>
+        {/* Quick Summary Floating Card */}
+        <View className="bg-white rounded-[24px] mx-5 p-5 flex-row justify-between shadow-sm shadow-black/5 -mt-10">
+          <View className="items-center justify-center flex-1 border-r border-gray-100 py-1">
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">12</Text>
+            <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">Bookings</Text>
+          </View>
+          <View className="items-center justify-center flex-1 border-r border-gray-100 py-1">
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">84h</Text>
+            <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">Total Time</Text>
+          </View>
+          <View className="items-center justify-center flex-1 py-1">
+            <Text className="text-[#151C27] text-2xl font-bold mb-1">1.2k</Text>
+            <Text className="text-gray-300 text-[9px] font-bold uppercase tracking-wider">SAR Spend</Text>
           </View>
         </View>
 
         {/* Personal Information */}
-        <View className="bg-white mx-5 mb-5 rounded-3xl p-5 shadow-sm shadow-black/5">
-          <View className="flex-row justify-between items-center mb-5">
-            <Text className="text-[#151C27] font-bold text-base">Personal Information</Text>
-            <PencilLine color="#151C27" size={18} />
+        <View className="bg-white rounded-[24px] mx-5 p-5 mt-4 shadow-sm shadow-black/5">
+          <View className="flex-row justify-between items-center mb-6">
+            <Text className="text-[#151C27] text-[15px] font-bold">Personal Information</Text>
+            <TouchableOpacity className="bg-[#F8F9FA] p-2 rounded-full">
+              <PencilLine color="#151C27" size={14} />
+            </TouchableOpacity>
           </View>
           
           <View className="mb-4">
-            <Text className="text-gray-500 text-[9px] font-bold uppercase tracking-wider mb-1">FULL NAME</Text>
-            <Text className="text-[#151C27] text-xs font-semibold">Julian Walters</Text>
+            <Text className="text-gray-400 text-[9px] font-bold uppercase tracking-wider mb-1">FULL NAME</Text>
+            <Text className="text-[#151C27] text-[13px] font-semibold">Julian Walters</Text>
           </View>
           
           <View className="mb-4">
-            <Text className="text-gray-500 text-[9px] font-bold uppercase tracking-wider mb-1">EMAIL ADDRESS</Text>
-            <Text className="text-[#151C27] text-xs font-semibold">julian.w@example.com</Text>
+            <Text className="text-gray-400 text-[9px] font-bold uppercase tracking-wider mb-1">EMAIL ADDRESS</Text>
+            <Text className="text-[#151C27] text-[13px] font-semibold">julian.w@example.com</Text>
           </View>
 
           <View className="mb-4">
-            <Text className="text-gray-500 text-[9px] font-bold uppercase tracking-wider mb-1">PHONE NUMBER</Text>
-            <Text className="text-[#151C27] text-xs font-semibold">+44 7700 900077</Text>
+            <Text className="text-gray-400 text-[9px] font-bold uppercase tracking-wider mb-1">PHONE NUMBER</Text>
+            <Text className="text-[#151C27] text-[13px] font-semibold">+44 7700 900077</Text>
           </View>
 
           <View>
-            <Text className="text-gray-500 text-[9px] font-bold uppercase tracking-wider mb-1">PREFERRED LANGUAGE</Text>
-            <Text className="text-[#151C27] text-xs font-semibold">English (UK)</Text>
+            <Text className="text-gray-400 text-[9px] font-bold uppercase tracking-wider mb-1">PREFERRED LANGUAGE</Text>
+            <Text className="text-[#151C27] text-[13px] font-semibold">English</Text>
           </View>
-        </View>
-
-        {/* Membership Details */}
-        <View className="bg-[#1C1C1E] mx-5 mb-5 rounded-3xl p-5 shadow-sm shadow-black/5">
-          <Text className="text-white font-bold text-base mb-1">Membership Details</Text>
-          <Text className="text-gray-400 text-xs mb-5">Active since Jan 2023</Text>
-          
-          {/* Progress Box */}
-          <View className="bg-[#2C2C2E] rounded-2xl p-4 mb-5 border border-white/5">
-            <View className="flex-row justify-between mb-3">
-              <Text className="text-[#F2C94C] text-[10px] font-bold uppercase tracking-wider">GOLD STATUS</Text>
-              <Text className="text-gray-300 text-[10px]">250 to Platinum</Text>
-            </View>
-            <View className="h-1.5 w-full bg-gray-600 rounded-full overflow-hidden flex-row">
-              <View className="h-full bg-[#F2C94C]" style={{ width: '70%' }} />
-            </View>
-          </View>
-
-          {/* Upgrade Button */}
-          <Pressable className="bg-[#F2C94C] w-full py-4 rounded-xl items-center active:bg-[#d4b040]">
-            <Text className="text-[#1C1C1E] font-bold text-sm">Upgrade Membership</Text>
-          </Pressable>
         </View>
 
         {/* Payment Methods */}
-        <View className="bg-white mx-5 mb-5 rounded-3xl p-5 shadow-sm shadow-black/5">
+        <View className="bg-white rounded-[24px] mx-5 p-5 mt-4 shadow-sm shadow-black/5">
           <View className="flex-row justify-between items-center mb-5">
-            <Text className="text-[#151C27] font-bold text-base">Payment Methods</Text>
-            <Pressable>
-              <Text className="text-[#8B6E32] text-xs font-bold">+ Add New</Text>
-            </Pressable>
+            <Text className="text-[#151C27] text-[15px] font-bold">Payment Methods</Text>
+            <TouchableOpacity className="bg-[#F8F9FA] p-1.5 rounded-full">
+              <Plus color="#151C27" size={16} />
+            </TouchableOpacity>
           </View>
 
           {/* Visa */}
-          <View className="bg-[#F8F9FA] rounded-2xl p-4 flex-row items-center mb-3">
-            <View className="bg-[#151C27] px-2 py-1.5 rounded mr-4">
-              <Text className="text-white text-[10px] font-bold italic tracking-tighter">VISA</Text>
+          <View className="bg-[#F8F9FA] rounded-2xl p-4 flex-row items-center justify-between mb-3">
+            <View className="flex-row items-center">
+              <View className="bg-[#444748] px-2 py-1.5 rounded-md mr-3">
+                <Text className="text-white text-[9px] font-bold tracking-tighter">VISA</Text>
+              </View>
+              <View>
+                <Text className="text-[#151C27] text-[11px] font-bold mb-0.5">Visa ending in 4242</Text>
+                <Text className="text-gray-500 text-[10px]">Expires 12/26</Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-[#151C27] text-xs font-bold mb-0.5">Visa ending in 4242</Text>
-              <Text className="text-gray-400 text-[10px]">Expires 12/28</Text>
-            </View>
-            <View className="bg-gray-200 px-2 py-1 rounded">
-              <Text className="text-gray-600 text-[8px] font-bold tracking-wider">DEFAULT</Text>
+            <View className="bg-[#FFF8E6] px-2 py-1 rounded">
+              <Text className="text-[#B5950B] text-[8px] font-bold tracking-wider">DEFAULT</Text>
             </View>
           </View>
 
-          {/* Amex */}
-          <View className="bg-white border border-gray-100 rounded-2xl p-4 flex-row items-center">
-            <View className="bg-[#151C27] px-2 py-1.5 rounded mr-4">
-              <Text className="text-white text-[10px] font-bold italic tracking-tighter">AMEX</Text>
+          {/* Amex 1 */}
+          <View className="bg-[#F8F9FA] rounded-2xl p-4 flex-row items-center justify-between mb-3">
+            <View className="flex-row items-center">
+              <View className="bg-black px-2 py-1.5 rounded-md mr-3">
+                <Text className="text-white text-[9px] font-bold tracking-tighter">AMEX</Text>
+              </View>
+              <View>
+                <Text className="text-[#151C27] text-[11px] font-bold mb-0.5">Amex ending in 9005</Text>
+                <Text className="text-gray-500 text-[10px]">Expires 08/25</Text>
+              </View>
             </View>
-            <View className="flex-1">
-              <Text className="text-[#151C27] text-xs font-bold mb-0.5">Amex ending in 9005</Text>
-              <Text className="text-gray-400 text-[10px]">Expires 06/25</Text>
+            <TouchableOpacity className="p-1">
+              <MoreHorizontal color="#9ca3af" size={16} />
+            </TouchableOpacity>
+          </View>
+
+          {/* Amex 2 */}
+          <View className="bg-[#F8F9FA] rounded-2xl p-4 flex-row items-center justify-between">
+            <View className="flex-row items-center">
+              <View className="bg-black px-2 py-1.5 rounded-md mr-3">
+                <Text className="text-white text-[9px] font-bold tracking-tighter">AMEX</Text>
+              </View>
+              <View>
+                <Text className="text-[#151C27] text-[11px] font-bold mb-0.5">Amex ending in 9005</Text>
+                <Text className="text-gray-500 text-[10px]">Expires 08/25</Text>
+              </View>
             </View>
-            <Pressable className="p-1 -mr-1">
-              <MoreVertical color="#9ca3af" size={18} />
-            </Pressable>
+            <TouchableOpacity className="p-1">
+              <MoreHorizontal color="#9ca3af" size={16} />
+            </TouchableOpacity>
           </View>
         </View>
 
-        {/* Quick Summary */}
-        <View className="bg-white mx-5 mb-6 rounded-3xl p-5 shadow-sm shadow-black/5">
-          <Text className="text-[#151C27] font-bold text-base mb-5">Quick Summary</Text>
-          
-          <View className="flex-row gap-3 mb-3">
-            <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">
-              <Text className="text-[#151C27] text-lg font-bold mb-0.5">12</Text>
-              <Text className="text-[#151C27] text-[9px] uppercase tracking-wider font-semibold">BOOKINGS</Text>
-            </View>
-            <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">
-              <Text className="text-[#151C27] text-lg font-bold mb-0.5">84h</Text>
-              <Text className="text-[#151C27] text-[9px] uppercase tracking-wider font-semibold">TOTAL TIME</Text>
-            </View>
-          </View>
-          
-          <View className="flex-row gap-3">
-            <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">
-              <Text className="text-[#151C27] text-lg font-bold mb-0.5">SAR 1.2k</Text>
-              <Text className="text-[#151C27] text-[9px] uppercase tracking-wider font-semibold">SPEND</Text>
-            </View>
-            <View className="flex-1 bg-[#F5F5F5] py-4 rounded-2xl items-center">
-              <Text className="text-[#151C27] text-lg font-bold mb-0.5">4.9</Text>
-              <Text className="text-[#151C27] text-[9px] uppercase tracking-wider font-semibold">RATING</Text>
-            </View>
-          </View>
-        </View>
-
-        {/* Deactivate Account */}
-        <View className="mx-5 border-t border-gray-200 pt-6">
-          <Text className="text-[#151C27] font-bold text-sm mb-1.5">Deactivate Account</Text>
-          <Text className="text-gray-500 text-[11px] leading-relaxed mb-4">
-            Temporarily disable your FlexSpace access and memberships.
+        {/* Sign Out Account */}
+        <View className="bg-white rounded-[24px] mx-5 p-5 mt-4 shadow-sm shadow-black/5">
+          <Text className="text-[#151C27] text-[15px] font-bold mb-2">Sign Out Account</Text>
+          <Text className="text-gray-400 text-xs leading-[18px] mb-5 pr-4">
+            Temporarily Log out your FlexSpace access and all fo data will be log out aswell
           </Text>
-          <Pressable className="self-start border border-red-500 px-5 py-2.5 rounded-lg active:bg-red-50">
-            <Text className="text-red-500 text-[11px] font-bold">Deactivate</Text>
-          </Pressable>
+          <TouchableOpacity className="self-start border border-[#F04438] px-6 py-2.5 rounded-xl active:bg-red-50">
+            <Text className="text-[#F04438] font-bold text-[13px]">Sign Out</Text>
+          </TouchableOpacity>
         </View>
 
       </ScrollView>
