@@ -1,14 +1,9 @@
 import { Elysia, t } from 'elysia';
-import { jwt } from '@elysiajs/jwt';
 import { authController } from '../controllers/authController';
+import { auth, requireAuth, signToken } from '../middleware/auth';
 
 export const authRoutes = new Elysia({ prefix: '/auth' })
-  .use(
-    jwt({
-      name: 'jwt',
-      secret: process.env.JWT_SECRET || 'super-secret-key-flexspace'
-    })
-  )
+  .use(auth)
   .post('/request-otp', async ({ body }) => {
     // In a real app, send SMS here. For now, just return success.
     return { success: true, message: 'OTP sent successfully' };
@@ -30,7 +25,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
       user = await authController.createUserFromPhone(phoneNumber);
     }
 
-    const token = await jwt.sign({ sub: user.id });
+    const token = await signToken({ sub: user.id });
     
     return { success: true, token, user };
   }, {
@@ -40,25 +35,13 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
     })
   })
   // Protected routes below
-  .derive(async ({ jwt, headers: { authorization }, set }) => {
-    if (!authorization?.startsWith('Bearer ')) {
-      return { user: null };
-    }
-    const token = authorization.slice(7);
-    const payload = await jwt.verify(token);
-    if (!payload || typeof payload.sub !== 'string') {
-      return { user: null };
-    }
-    const user = await authController.getUserById(payload.sub);
-    return { user };
-  })
   .get('/profile', async ({ user, set }) => {
     if (!user) {
       set.status = 401;
       return { error: 'Unauthorized' };
     }
     return user;
-  })
+  }, { beforeHandle: requireAuth, detail: { security: [{ bearerAuth: [] }] } })
   .put('/profile', async ({ user, body, set }) => {
     if (!user) {
       set.status = 401;
@@ -72,5 +55,7 @@ export const authRoutes = new Elysia({ prefix: '/auth' })
       email: t.Optional(t.String()),
       preferredLanguage: t.Optional(t.String()),
       location: t.Optional(t.String())
-    })
+    }),
+    beforeHandle: requireAuth,
+    detail: { security: [{ bearerAuth: [] }] }
   });

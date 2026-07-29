@@ -40,7 +40,7 @@ export default function CheckoutScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const type = params.type as string;
-  const dateStr = params.date as string || new Date().toISOString().split('T')[0];
+  const dateStr = params.date as string || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
   const hoursIds = (params.hours as string || '').split(',').filter(Boolean);
 
   const data = type === 'room' ? currentRoom : currentBuilding;
@@ -80,7 +80,16 @@ export default function CheckoutScreen() {
     // For calculating end date based on type
     const startDate = new Date(dateStr);
     let endDate = new Date(dateStr);
+    
     if (type === 'room') {
+      if (hoursIds.length > 0) {
+        const startHourStr = AVAILABLE_HOURS.find(h => h.id === hoursIds[0])?.time.split(' - ')[0];
+        if (startHourStr) {
+          const [hour, minute] = startHourStr.split(':').map(Number);
+          startDate.setHours(hour, minute, 0, 0);
+          endDate = new Date(startDate);
+        }
+      }
       endDate.setHours(startDate.getHours() + quantity);
     } else {
       endDate.setDate(startDate.getDate() + 1);
@@ -93,7 +102,8 @@ export default function CheckoutScreen() {
         roomId: type === 'room' ? data.id : undefined,
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
-        totalPrice: total
+        totalPrice: total,
+        type: 'booking'
       });
       router.push('/booking-confirmed' as never);
     } catch (err) {
@@ -160,7 +170,7 @@ export default function CheckoutScreen() {
             </View>
             <View className="flex-row items-center">
               <View className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
-              <Text className="text-green-700 text-[10px]">Available {dateStr === new Date().toISOString().split('T')[0] ? 'today' : ''}</Text>
+              <Text className="text-green-700 text-[10px]">Available {dateStr === new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0] ? 'today' : ''}</Text>
             </View>
           </View>
 

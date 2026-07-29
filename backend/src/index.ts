@@ -6,14 +6,27 @@ import { buildingRoutes } from "./routes/buildingRoutes";
 import { roomRoutes } from "./routes/roomRoutes";
 import { transactionRoutes } from "./routes/transactionRoutes";
 import { authRoutes } from "./routes/authRoutes";
+import { rateLimiter } from "./middleware/rateLimit";
+import { auth } from "./middleware/auth";
 
 export const app = new Elysia()
   .use(cors())
+  .use(rateLimiter)
+  .use(auth)
   .use(swagger({
     documentation: {
       info: {
         title: 'Flexspace API Documentation',
         version: '1.0.0'
+      },
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT'
+          }
+        }
       }
     }
   }))

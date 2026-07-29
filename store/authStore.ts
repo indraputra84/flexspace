@@ -2,6 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 import { create } from 'zustand';
 import api from '../lib/api';
+import { useTransactionStore } from './transactionStore';
 
 interface User {
   id: string;
@@ -92,5 +93,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       await SecureStore.deleteItemAsync('flexspace_jwt');
     }
     set({ user: null });
+    useTransactionStore.getState().clearTransactions();
   },
 }));

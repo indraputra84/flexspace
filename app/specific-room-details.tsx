@@ -65,7 +65,7 @@ export default function SpecificRoomDetailsScreen() {
     }
   }, [id]);
 
-  const [selectedDate, setSelectedDate] = useState('2026-10-13');
+  const [selectedDate, setSelectedDate] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
   const [selectedHours, setSelectedHours] = useState<string[]>(['1', '2']); // Multi-select state
 
   const toggleHour = (id: string) => {
@@ -183,6 +183,7 @@ export default function SpecificRoomDetailsScreen() {
             {/* Calendar */}
             <View className="mb-6 border-b border-gray-100 pb-4">
               <Calendar
+                minDate={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                 current={selectedDate}
                 onDayPress={(day: any) => setSelectedDate(day.dateString)}
                 markedDates={{
@@ -229,15 +230,22 @@ export default function SpecificRoomDetailsScreen() {
             <View>
               {AVAILABLE_HOURS.map((hour) => {
                 const isSelected = selectedHours.includes(hour.id);
+                const isToday = selectedDate === new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
+                const startHour = parseInt(hour.time.split(':')[0], 10);
+                const currentHour = new Date().getHours();
+                const isPastHour = isToday && startHour <= currentHour;
+
                 return (
                   <Pressable 
                     key={hour.id}
-                    onPress={() => toggleHour(hour.id)}
-                    className={`flex-row items-center justify-between p-4 rounded-xl mb-3 ${isSelected ? 'bg-yellow-50/50' : 'bg-[#F8F9FA]'}`}
+                    onPress={() => {
+                      if (!isPastHour) toggleHour(hour.id);
+                    }}
+                    className={`flex-row items-center justify-between p-4 rounded-xl mb-3 ${isPastHour ? 'bg-gray-100 opacity-50' : isSelected ? 'bg-yellow-50/50' : 'bg-[#F8F9FA]'}`}
                   >
-                    <Text className="text-[#151C27] font-bold text-sm">{hour.time}</Text>
-                    <View className={`w-5 h-5 rounded-full border-[2.5px] items-center justify-center ${isSelected ? 'border-[#8B6E32]' : 'border-gray-300'}`}>
-                      {isSelected && <View className="w-2.5 h-2.5 rounded-full bg-[#8B6E32]" />}
+                    <Text className={`${isPastHour ? 'text-gray-400' : 'text-[#151C27]'} font-bold text-sm`}>{hour.time}</Text>
+                    <View className={`w-5 h-5 rounded-full border-[2.5px] items-center justify-center ${isPastHour ? 'border-gray-200' : isSelected ? 'border-[#8B6E32]' : 'border-gray-300'}`}>
+                      {isSelected && !isPastHour && <View className="w-2.5 h-2.5 rounded-full bg-[#8B6E32]" />}
                     </View>
                   </Pressable>
                 );

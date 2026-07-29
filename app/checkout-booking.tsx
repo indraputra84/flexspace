@@ -49,8 +49,11 @@ export default function CheckoutBooking() {
 
   // Form States
   const [requestType, setRequestType] = useState('');
-  const [moveInDate, setMoveInDate] = useState('');
-  const [tourDate, setTourDate] = useState('');
+  const [moveInDate, setMoveInDate] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
+  const [tourDate, setTourDate] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
+  const [companyName, setCompanyName] = useState('');
+  const [employeeCount, setEmployeeCount] = useState('');
+  const [additionalNotes, setAdditionalNotes] = useState('');
 
   React.useEffect(() => {
     if (useMyInfo && user) {
@@ -96,7 +99,12 @@ export default function CheckoutBooking() {
         buildingId: currentBuilding?.id,
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
-        totalPrice: price
+        totalPrice: price,
+        type: 'inquiry',
+        companyName,
+        employeeCount,
+        requestType,
+        additionalNotes
       });
       router.push('/booking-confirmed' as never);
     } catch (err) {
@@ -193,13 +201,20 @@ export default function CheckoutBooking() {
                 onChangeText={setPhoneNumber}
               />
               
-              <CustomInput label="Company Name" placeholder="Enter here" />
+              <CustomInput 
+                label="Company Name" 
+                placeholder="Enter here" 
+                value={companyName}
+                onChangeText={setCompanyName}
+              />
               
               <CustomInput 
                 label="Employee Count" 
                 required 
                 placeholder="Enter here" 
                 keyboardType="numeric" 
+                value={employeeCount}
+                onChangeText={setEmployeeCount}
               />
               
               <CustomInput 
@@ -234,6 +249,8 @@ export default function CheckoutBooking() {
                 label="Additional notes" 
                 placeholder="Enter here" 
                 multiline 
+                value={additionalNotes}
+                onChangeText={setAdditionalNotes}
               />
 
             </View>
@@ -302,6 +319,7 @@ export default function CheckoutBooking() {
               </TouchableOpacity>
             </View>
             <Calendar
+              minDate={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
               onDayPress={handleDateSelect}
               markedDates={{
                 [(activeDateField === 'moveIn' ? moveInDate : tourDate)]: { selected: true, selectedColor: '#BFA100' }

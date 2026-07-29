@@ -61,6 +61,11 @@ export const transactions = flexspaceSchema.table('transactions', {
   endDate: timestamp('end_date').notNull(),
   totalPrice: integer('total_price').notNull(),
   status: varchar('status', { length: 50 }).notNull().default('active'), // active, past, canceled
+  type: varchar('type', { length: 50 }).notNull().default('booking'), // booking, inquiry
+  companyName: varchar('company_name', { length: 255 }),
+  employeeCount: varchar('employee_count', { length: 50 }),
+  requestType: varchar('request_type', { length: 255 }),
+  additionalNotes: text('additional_notes'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

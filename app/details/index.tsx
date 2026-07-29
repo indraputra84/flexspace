@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, TouchableOpacity, ScrollView, Dimensions, Platform } from "react-native";
 import { Image } from "expo-image";
 import { ChevronLeft, ChevronRight, MapPin, Users, Wifi, Clock, Monitor, Coffee, Snowflake, Printer } from "lucide-react-native";
@@ -16,7 +16,7 @@ export default function DetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
 
-  const [selectedDate, setSelectedDate] = useState("2026-10-13");
+  const [selectedDate, setSelectedDate] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
   const { currentBuilding: building, fetchBuildingById, isLoading } = useBuildingStore();
   const { user } = useAuthStore();
 
@@ -56,6 +56,7 @@ export default function DetailsScreen() {
           <Image
             source={{ uri: buildingImage }} 
             className="w-full h-full"
+            style={{ width: '100%', height: '100%' }}
             contentFit="cover"
           />
           
@@ -81,10 +82,7 @@ export default function DetailsScreen() {
         {/* Content Container (Rounded Top pulled up slightly) */}
         <View className="bg-[#FAFAFA] rounded-t-[32px] -mt-6 pt-6 px-6 pb-6">
           
-          {/* Header Info */}
-          <View className="bg-[#EBECEF] self-start px-3 py-1.5 rounded-full mb-4">
-            <Text className="text-[10px] font-bold text-black uppercase tracking-[1px]">FULL-DAY PASS</Text>
-          </View>
+          {/* Removed Header Info */}
           
           <Text className="text-2xl font-bold text-black mb-3 leading-[30px]">{building.name}</Text>
           
@@ -136,6 +134,7 @@ export default function DetailsScreen() {
             <Image 
               source={{ uri: "https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=1200&auto=format&fit=crop" }} 
               className="w-full h-full"
+              style={{ width: '100%', height: '100%' }}
               contentFit="cover"
             />
             <View className="absolute inset-0 bg-black/30" />
@@ -149,6 +148,7 @@ export default function DetailsScreen() {
             <Image 
               source={{ uri: "https://images.unsplash.com/photo-1621252179027-94459d278660?q=80&w=1200&auto=format&fit=crop" }} 
               className="w-full h-full"
+              style={{ width: '100%', height: '100%' }}
               contentFit="cover"
             />
             <View className="absolute inset-0 bg-black/40" />
@@ -195,6 +195,7 @@ export default function DetailsScreen() {
             {/* Calendar Component */}
             <View className="bg-[#FAFAFA] rounded-2xl p-2 mb-4">
               <Calendar
+                minDate={new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]}
                 current={selectedDate}
                 onDayPress={(day: any) => setSelectedDate(day.dateString)}
                 markedDates={{
