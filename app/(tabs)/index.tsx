@@ -12,13 +12,13 @@ import { useRouter } from 'expo-router';
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <View className="mb-4">
     <View className="flex-row items-center justify-between px-5 mb-1">
-      <Text className="text-[#151C27] text-lg font-bold">{title}</Text>
+      <Text className="text-[#151C27] text-[20px] font-semibold leading-[28px]">{title}</Text>
       <Pressable onPress={() => {}}>
-        <Text className="text-[#B5950B] font-bold text-xs">View All</Text>
+        <Text className="text-gold font-semibold text-sm underline">View All</Text>
       </Pressable>
     </View>
-    <Text className="text-gray-500 text-[11px] px-5 mb-4">42 exclusive offices available in your area</Text>
-    <View className="px-5 mb-4">
+    <Text className="text-[#444748] text-xs px-5 mb-4 leading-[20px]">42 exclusive offices available in your area</Text>
+    <View className="px-5 mb-1">
       {children}
     </View>
   </View>
@@ -117,7 +117,7 @@ export default function HomeScreen() {
         )}
       </ScrollView>
 
-      <View className="mt-4">
+      <View className="">
         <Section title="One Full Day Pass">
           <FullDayPassCard
             image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"

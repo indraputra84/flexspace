@@ -17,9 +17,9 @@ export function CategoryTabs({ selectedCategory, onSelectCategory }: CategoryTab
   return (
     <View className="mt-8 mb-6">
       <View className="flex-row items-center justify-between px-5 mb-4">
-        <Text className="text-gray-900 text-lg font-bold">Browse by Category</Text>
+        <Text className="text-[#151C27] text-[20px] font-semibold">Browse by Category</Text>
         <Pressable>
-          <Text className="text-gold font-semibold text-xs">View All</Text>
+          <Text className="text-gold font-semibold text-sm underline">View All</Text>
         </Pressable>
       </View>
 
