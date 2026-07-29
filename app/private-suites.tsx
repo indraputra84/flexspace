@@ -48,7 +48,7 @@ export default function PrivateSuitesScreen() {
           </View>
 
           {/* Filter Button */}
-          <Pressable className="bg-gold w-full rounded-xl py-3.5 items-center active:bg-gold-hover">
+          <Pressable className="bg-black w-full rounded-xl py-3.5 items-center active:opacity-80">
             <Text className="text-white font-bold text-sm">Filter Results</Text>
           </Pressable>
         </View>

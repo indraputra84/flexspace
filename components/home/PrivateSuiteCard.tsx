@@ -62,7 +62,7 @@ export function PrivateSuiteItem({ hideHeader }: { hideHeader?: boolean }) {
         
         <Pressable 
           onPress={() => router.push('/office-space-details-new' as never)}
-          className="bg-gold rounded-xl py-3 px-5 flex-row items-center active:bg-gold-hover"
+          className="bg-black rounded-xl py-3 px-5 flex-row items-center active:opacity-80"
         >
           <Text className="text-white font-bold text-sm mr-2">Check the Unit</Text>
           <ArrowRight color="#fff" size={16} />

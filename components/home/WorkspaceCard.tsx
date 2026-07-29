@@ -57,7 +57,7 @@ export function WorkspaceCard() {
       {/* Action Button */}
       <Pressable 
         onPress={() => router.push('/workspace-details' as never)}
-        className="bg-gold w-full rounded-xl py-3.5 items-center active:bg-gold-hover"
+        className="bg-black w-full rounded-xl py-3.5 items-center active:opacity-80"
       >
         <Text className="text-white font-bold text-sm">View Details</Text>
       </Pressable>

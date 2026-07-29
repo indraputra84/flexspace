@@ -120,7 +120,7 @@ export default function CheckoutBooking() {
                   <View className={`w-5 h-5 rounded border ${useMyInfo ? 'bg-gray-800 border-gray-800' : 'bg-gray-100 border-gray-200'} items-center justify-center mr-2`}>
                     {useMyInfo && <Check size={14} color="#fff" />}
                   </View>
-                  <Text className="text-sm text-gray-500">Use My Information</Text>
+                  <Text className="text-sm text-gray-500 text-xs">Use My Information</Text>
                 </TouchableOpacity>
               </View>
 
@@ -187,7 +187,7 @@ export default function CheckoutBooking() {
       <View className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 border-t border-gray-100">
         <TouchableOpacity 
           onPress={() => router.push('/booking-confirmed')}
-          className="bg-[#BFA100] w-full py-4 rounded-xl items-center justify-center"
+          className="bg-black w-full py-4 rounded-xl items-center justify-center"
         >
           <Text className="text-white font-bold text-base">Complete Booking</Text>
         </TouchableOpacity>
@@ -262,7 +262,7 @@ function CustomInput({ label, required, placeholder, value, icon, multiline, key
 
   return (
     <View className="mb-3">
-      <Text className="text-gray-600 text-[11px] mb-1.5">
+      <Text className="text-gray-600 text-sm mb-1.5">
         {label}{required && <Text className="text-red-500">*</Text>}
       </Text>
       

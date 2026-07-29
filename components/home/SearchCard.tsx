@@ -87,7 +87,7 @@ export function SearchCard({
 
         {/* CTA Button */}
           <Pressable 
-            className="bg-gold w-full py-4 rounded-xl items-center shadow-sm shadow-black/10 active:bg-gold-hover"
+            className="bg-black w-full py-4 rounded-xl items-center shadow-sm shadow-black/10 active:opacity-80"
             onPress={() => {
               if (spaceType === 'Room Meeting Booking') {
                 router.push('/meeting-room-details' as never);

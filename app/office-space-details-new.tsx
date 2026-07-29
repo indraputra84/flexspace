@@ -197,7 +197,7 @@ export default function OfficeSpaceDetailsNew() {
         </View>
         <TouchableOpacity 
           onPress={() => router.push('/checkout-booking')}
-          className="bg-[#BFA100] px-8 py-4 rounded-xl"
+          className="bg-black px-8 py-4 rounded-xl"
         >
           <Text className="text-white font-bold">Request Inquiries</Text>
         </TouchableOpacity>
