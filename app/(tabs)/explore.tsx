@@ -1,145 +1,161 @@
-import { View, Text, ScrollView, Pressable } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Image, SafeAreaView, TextInput, Platform, Dimensions } from 'react-native';
+import { MapPin, Search, ArrowRight } from 'lucide-react-native';
+import { Stack, useRouter } from 'expo-router';
 
-/**
- * FlexSpace Explore Screen
- * Discover spaces with search and category browsing.
- */
-
-const CATEGORIES = [
-  { id: '1', emoji: '🏢', label: 'Office', active: true },
-  { id: '2', emoji: '🤝', label: 'Meeting' },
-  { id: '3', emoji: '☕', label: 'Café' },
-  { id: '4', emoji: '🎨', label: 'Studio' },
-  { id: '5', emoji: '📚', label: 'Library' },
-];
-
-const SPACES = [
-  {
-    id: '1',
-    name: 'Creative Hub Jakarta',
-    location: 'Sudirman, Jakarta',
-    price: 'Rp 150k/day',
-    rating: '4.9',
-    emoji: '🏙️',
-  },
-  {
-    id: '2',
-    name: 'Green Space Bali',
-    location: 'Canggu, Bali',
-    price: 'Rp 120k/day',
-    rating: '4.8',
-    emoji: '🌴',
-  },
-  {
-    id: '3',
-    name: 'Tech Lounge Bandung',
-    location: 'Dago, Bandung',
-    price: 'Rp 80k/day',
-    rating: '4.7',
-    emoji: '💻',
-  },
-  {
-    id: '4',
-    name: 'Urban Studio Surabaya',
-    location: 'Tunjungan, Surabaya',
-    price: 'Rp 100k/day',
-    rating: '4.6',
-    emoji: '🎯',
-  },
-];
+const { width } = Dimensions.get('window');
 
 export default function ExploreScreen() {
+  const router = useRouter();
+
   return (
-    <SafeAreaView className="flex-1 bg-surface-900">
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <View className="px-6 pt-4 pb-2">
-          <Text className="text-white text-2xl font-bold">Explore</Text>
-          <Text className="text-surface-300 text-sm mt-1">Find your ideal workspace</Text>
+    <View className="flex-1 bg-[#FAFAFA]">
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+        
+        {/* Dark Header Section */}
+        <View className="bg-black pt-20 pb-28 px-6 rounded-b-[40px] relative overflow-hidden">
+          {/* Decorative Waves could go here, for now solid black */}
+          <Text className="text-white text-[28px] font-bold">Explore Private Office</Text>
         </View>
 
-        {/* Search Bar */}
-        <View className="px-6 my-4">
-          <Pressable className="bg-surface-700 rounded-2xl px-4 py-3.5 flex-row items-center gap-3 active:bg-surface-600">
-            <Text className="text-lg">🔍</Text>
-            <Text className="text-surface-400 text-sm flex-1">Search spaces, locations...</Text>
-            <View className="bg-primary-600 rounded-lg px-2.5 py-1">
-              <Text className="text-white text-xs font-medium">Filter</Text>
-            </View>
-          </Pressable>
+        {/* Floating Search Card */}
+        <View className="bg-white mx-5 -mt-20 rounded-3xl p-5 shadow-sm shadow-black/5 z-10 border border-gray-50">
+          <Text className="text-gray-900 font-bold text-sm mb-3">Search Location</Text>
+          
+          <View className="bg-[#F8F9FA] rounded-xl flex-row items-center px-4 py-3.5 mb-4 border border-transparent focus-within:border-black">
+            <Search color="#151C27" size={20} className="mr-3" />
+            <TextInput 
+              placeholder="Search here" 
+              placeholderTextColor="#9CA3AF" 
+              className="flex-1 text-[#151C27] text-sm outline-none focus:outline-none" 
+              style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}} 
+            />
+          </View>
+          
+          <View className="flex-row justify-between mb-5">
+            <FilterPill label="MEETING ROOM" />
+            <FilterPill label="FULL DAY" active />
+            <FilterPill label="OFFICE" />
+          </View>
+          
+          <TouchableOpacity className="bg-black w-full py-4 rounded-xl items-center justify-center shadow-sm">
+            <Text className="text-white font-bold text-sm">Search Result</Text>
+          </TouchableOpacity>
         </View>
 
-        {/* Categories */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} className="px-6 mb-6">
-          <View className="flex-row gap-2.5">
-            {CATEGORIES.map((cat) => (
-              <Pressable
-                key={cat.id}
-                className={`rounded-full px-4 py-2.5 flex-row items-center gap-2 ${
-                  cat.active
-                    ? 'bg-primary-600'
-                    : 'bg-surface-700'
-                }`}
-              >
-                <Text className="text-base">{cat.emoji}</Text>
-                <Text
-                  className={`text-sm font-medium ${
-                    cat.active ? 'text-white' : 'text-surface-200'
-                  }`}
-                >
-                  {cat.label}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-        </ScrollView>
-
-        {/* Popular Spaces */}
-        <View className="px-6 mb-4">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-white font-semibold text-base">Popular Spaces</Text>
-            <Pressable>
-              <Text className="text-primary-400 text-sm font-medium">See All</Text>
-            </Pressable>
-          </View>
-
-          <View className="gap-3">
-            {SPACES.map((space) => (
-              <Pressable
-                key={space.id}
-                className="bg-surface-800 rounded-2xl p-4 flex-row items-center gap-4 active:bg-surface-700"
-              >
-                {/* Emoji Avatar */}
-                <View className="w-14 h-14 rounded-xl bg-surface-700 items-center justify-center">
-                  <Text className="text-2xl">{space.emoji}</Text>
-                </View>
-
-                {/* Info */}
-                <View className="flex-1">
-                  <Text className="text-white font-semibold text-sm">{space.name}</Text>
-                  <Text className="text-surface-300 text-xs mt-0.5">📍 {space.location}</Text>
-                  <View className="flex-row items-center gap-3 mt-1.5">
-                    <Text className="text-primary-400 text-xs font-semibold">{space.price}</Text>
-                    <View className="flex-row items-center gap-1">
-                      <Text className="text-xs">⭐</Text>
-                      <Text className="text-warning text-xs font-medium">{space.rating}</Text>
-                    </View>
-                  </View>
-                </View>
-
-                {/* Action */}
-                <Pressable className="bg-primary-600/20 rounded-xl p-2.5 active:bg-primary-600/40">
-                  <Text className="text-primary-400 text-xs font-semibold">Book</Text>
-                </Pressable>
-              </Pressable>
-            ))}
-          </View>
+        {/* Section Title */}
+        <View className="px-6 mt-8 mb-5">
+          <Text className="text-[20px] font-bold text-gray-900 mb-1.5">One Full Day Pass</Text>
+          <Text className="text-[13px] text-gray-500">42 exclusive offices available in your area</Text>
         </View>
 
-        {/* Bottom spacer */}
-        <View className="h-6" />
+        {/* Cards */}
+        <View className="px-5">
+          <WorkspaceCard 
+            image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
+            title="Private Office A01"
+            capacity="6 people"
+            amenity1="Fiber Wi-Fi"
+            amenity2="Private Lounge"
+            price="450"
+            onPress={() => router.push('/office-space-details-new')}
+          />
+          
+          <WorkspaceCard 
+            image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
+            title="Private Office A02"
+            capacity="8 people"
+            amenity1="Fiber Wi-Fi"
+            amenity2="Private Lounge"
+            price="450"
+            onPress={() => router.push('/office-space-details-new')}
+          />
+          
+          <WorkspaceCard 
+            image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
+            title="Private Office B01"
+            capacity="6 people"
+            amenity1="Fiber Wi-Fi"
+            amenity2="Private Lounge"
+            price="450"
+            onPress={() => router.push('/office-space-details-new')}
+          />
+        </View>
+        
       </ScrollView>
-    </SafeAreaView>
+    </View>
+  );
+}
+
+// Subcomponents
+function FilterPill({ label, active }: { label: string, active?: boolean }) {
+  return (
+    <TouchableOpacity className={`px-3 py-2.5 rounded-lg flex-1 mx-1 items-center justify-center ${active ? 'bg-black shadow-sm' : 'bg-[#FAFAFA]'}`}>
+      <Text className={`text-[10px] font-bold tracking-wider ${active ? 'text-white' : 'text-gray-500'}`}>
+        {label}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+function WorkspaceCard({ image, title, capacity, amenity1, amenity2, price, onPress }: any) {
+  return (
+    <View className="bg-white rounded-[24px] mb-5 overflow-hidden shadow-sm shadow-black/5 border border-gray-50">
+      
+      {/* Image Container with Badge */}
+      <View className="relative w-full h-[200px]">
+        <Image 
+          source={{ uri: image }} 
+          className="w-full h-full"
+          resizeMode="cover"
+        />
+        {/* Available Badge inside image */}
+        <View className="absolute bottom-4 left-4 bg-white px-3 py-1.5 rounded-md flex-row items-center shadow-sm">
+          <View className="w-1.5 h-1.5 rounded-full bg-black mr-1.5" />
+          <Text className="text-[10px] font-bold text-black uppercase tracking-wider">AVAILABLE</Text>
+        </View>
+      </View>
+      
+      {/* Content Section */}
+      <View className="p-5">
+        <Text className="text-[#BFA100] text-[10px] font-bold uppercase tracking-widest mb-2">FULL DAY PASS</Text>
+        <Text className="text-xl font-bold text-gray-900 mb-2">{title}</Text>
+        
+        <View className="flex-row items-center mb-4">
+          <MapPin size={12} color="#9ca3af" />
+          <Text className="text-gray-400 text-xs ml-1">FlexSpace Riyadh North, Floor 3</Text>
+        </View>
+
+        {/* Feature Pills */}
+        <View className="flex-row flex-wrap gap-2 mb-6">
+          <View className="bg-[#F8F9FA] px-3 py-1.5 rounded-full">
+            <Text className="text-gray-600 text-[11px]">{capacity}</Text>
+          </View>
+          <View className="bg-[#F8F9FA] px-3 py-1.5 rounded-full">
+            <Text className="text-gray-600 text-[11px]">{amenity1}</Text>
+          </View>
+          <View className="bg-[#F8F9FA] px-3 py-1.5 rounded-full">
+            <Text className="text-gray-600 text-[11px]">{amenity2}</Text>
+          </View>
+        </View>
+
+        {/* Price and Action Row */}
+        <View className="flex-row items-center justify-between mt-2">
+          <View className="flex-row items-baseline">
+            <Text className="text-lg font-bold text-gray-900">SAR {price}</Text>
+            <Text className="text-gray-500 text-[11px] ml-1">/hr</Text>
+          </View>
+          
+          <TouchableOpacity 
+            onPress={onPress}
+            className="bg-black flex-row items-center px-4 py-3 rounded-xl shadow-sm"
+          >
+            <Text className="text-white font-bold text-[13px] mr-2">Check Details</Text>
+            <ArrowRight size={16} color="#fff" />
+          </TouchableOpacity>
+        </View>
+
+      </View>
+    </View>
   );
 }

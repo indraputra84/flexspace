@@ -258,9 +258,11 @@ export default function CheckoutBooking() {
 
 // Subcomponents
 function CustomInput({ label, required, placeholder, value, icon, multiline, keyboardType, isDropdown, onPress }: any) {
+  const [isFocused, setIsFocused] = React.useState(false);
+
   return (
-    <View className="mb-4">
-      <Text className="text-gray-600 text-sm mb-2">
+    <View className="mb-3">
+      <Text className="text-gray-600 text-[11px] mb-1.5">
         {label}{required && <Text className="text-red-500">*</Text>}
       </Text>
       
@@ -268,20 +270,22 @@ function CustomInput({ label, required, placeholder, value, icon, multiline, key
         <TouchableOpacity 
           activeOpacity={0.7}
           onPress={onPress}
-          className="bg-[#FAFAFA] rounded-xl px-4 h-12 flex-row items-center border border-gray-100"
+          className="bg-[#F8F9FA] rounded-xl px-4 py-3.5 flex-row items-center border border-transparent"
         >
-          <Text className={`flex-1 ${value ? 'text-gray-900' : 'text-[#9CA3AF]'}`}>
+          <Text className={`flex-1 text-sm ${value ? 'text-[#151C27]' : 'text-[#d1d5db]'}`}>
             {value || placeholder}
           </Text>
           {icon}
         </TouchableOpacity>
       ) : (
-        <View className={`bg-[#FAFAFA] rounded-xl px-4 flex-row items-center border border-gray-100 ${multiline ? 'py-3 h-24 items-start' : 'h-12'}`}>
+        <View className={`bg-[#F8F9FA] rounded-xl px-4 flex-row items-center border ${isFocused ? 'border-black' : 'border-transparent'} ${multiline ? 'py-3 h-24 items-start' : 'py-3.5'}`}>
           <TextInput
             placeholder={placeholder}
-            placeholderTextColor="#9CA3AF"
+            placeholderTextColor="#d1d5db"
             value={value}
-            className="flex-1 text-gray-900 focus:outline-none focus:ring-0 outline-none"
+            onFocus={() => setIsFocused(true)}
+            onBlur={() => setIsFocused(false)}
+            className="flex-1 text-[#151C27] text-sm outline-none"
             style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
             multiline={multiline}
             keyboardType={keyboardType}

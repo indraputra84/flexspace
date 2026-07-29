@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
-import { Home, Calendar, User } from 'lucide-react-native';
+import { Home, Calendar, User, Compass } from 'lucide-react-native';
 import { HapticTab } from '@/components/ui/haptic-tab';
 
 /**
@@ -38,6 +38,13 @@ export default function TabLayout() {
       <Tabs.Screen
         name="explore"
         options={{
+          title: 'Exploration',
+          tabBarIcon: ({ color }) => <Compass size={22} color={color} strokeWidth={2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="my-booking"
+        options={{
           title: 'My Bookings',
           tabBarIcon: ({ color }) => <Calendar size={22} color={color} strokeWidth={2} />,
         }}
@@ -45,7 +52,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="profile"
         options={{
-          title: 'My Account',
+          title: 'Account',
           tabBarIcon: ({ color }) => <User size={22} color={color} strokeWidth={2} />,
         }}
       />
