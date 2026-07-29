@@ -3,9 +3,11 @@ import { View, Text, ScrollView, Pressable, TouchableOpacity } from 'react-nativ
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MapPin, PencilLine, MoreHorizontal, Plus } from 'lucide-react-native';
+import { useRouter } from 'expo-router';
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   return (
     <View className="flex-1 bg-[#F9F9F9]">
@@ -154,7 +156,10 @@ export default function ProfileScreen() {
           <Text className="text-gray-400 text-xs leading-[18px] mb-5 pr-4">
             Temporarily Log out your FlexSpace access and all fo data will be log out aswell
           </Text>
-          <TouchableOpacity className="self-start border border-[#F04438] px-6 py-2.5 rounded-xl active:bg-red-50">
+          <TouchableOpacity 
+            onPress={() => router.replace('/login')}
+            className="self-start border border-[#F04438] px-6 py-2.5 rounded-xl active:bg-red-50"
+          >
             <Text className="text-[#F04438] font-bold text-[13px]">Sign Out</Text>
           </TouchableOpacity>
         </View>

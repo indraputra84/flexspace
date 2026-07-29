@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, SafeAreaView, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   ChevronLeft, 
   ChevronRight, 
@@ -27,6 +28,7 @@ const images = [
 
 export default function OfficeSpaceDetailsNew() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const handlePrevImage = () => {
@@ -38,9 +40,9 @@ export default function OfficeSpaceDetailsNew() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#FAFAFA]">
+    <View className="flex-1 bg-[#FAFAFA]" style={{ paddingTop: insets.top }}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 + insets.bottom }}>
         
         {/* Header Image Section */}
         <View className="px-4 pt-4">
@@ -52,7 +54,10 @@ export default function OfficeSpaceDetailsNew() {
             />
             
             {/* Back Button */}
-            <TouchableOpacity className="absolute top-4 left-4 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm">
+            <TouchableOpacity 
+              onPress={() => router.back()}
+              className="absolute top-4 left-4 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm"
+            >
               <ChevronLeft size={24} color="#000" />
             </TouchableOpacity>
 
@@ -190,7 +195,10 @@ export default function OfficeSpaceDetailsNew() {
       </ScrollView>
 
       {/* Bottom Navigation */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 flex-row items-center justify-between border-t border-gray-100">
+      <View 
+        className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 flex-row items-center justify-between border-t border-gray-100"
+        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+      >
         <View>
           <Text className="text-xl font-bold text-gray-900">SAR 10,000</Text>
           <Text className="text-xs text-gray-500 mt-1">Monthly Payment</Text>
@@ -202,7 +210,7 @@ export default function OfficeSpaceDetailsNew() {
           <Text className="text-white font-bold">Request Inquiries</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 

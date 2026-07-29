@@ -5,13 +5,13 @@ import {
   Image, 
   ScrollView, 
   TouchableOpacity, 
-  SafeAreaView, 
   TextInput,
   KeyboardAvoidingView,
   Platform,
   Modal,
   FlatList
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   ChevronLeft, 
   MapPin, 
@@ -32,6 +32,7 @@ const requestTypeOptions = [
 
 export default function CheckoutBooking() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const [useMyInfo, setUseMyInfo] = useState(false);
 
   // Form States
@@ -57,7 +58,7 @@ export default function CheckoutBooking() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-[#F8F9FA]">
+    <View className="flex-1 bg-[#F8F9FA]" style={{ paddingTop: insets.top }}>
       <Stack.Screen options={{ headerShown: false }} />
       
       {/* Header */}
@@ -184,7 +185,10 @@ export default function CheckoutBooking() {
       </KeyboardAvoidingView>
 
       {/* Bottom Navigation */}
-      <View className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 border-t border-gray-100">
+      <View 
+        className="absolute bottom-0 left-0 right-0 bg-white px-6 py-4 border-t border-gray-100"
+        style={{ paddingBottom: Math.max(insets.bottom, 16) }}
+      >
         <TouchableOpacity 
           onPress={() => router.push('/booking-confirmed')}
           className="bg-black w-full py-4 rounded-xl items-center justify-center"
@@ -252,7 +256,7 @@ export default function CheckoutBooking() {
         </View>
       </Modal>
 
-    </SafeAreaView>
+    </View>
   );
 }
 

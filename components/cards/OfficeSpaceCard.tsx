@@ -34,7 +34,7 @@ export function OfficeSpaceCard({
   onPress,
 }: OfficeSpaceCardProps) {
   return (
-    <View className="bg-white rounded-[24px] overflow-hidden border border-gray-50">
+    <View className="bg-white rounded-2xl overflow-hidden border border-gray-50">
       
       {/* Image */}
       <View className="relative w-full h-[200px]">
