@@ -39,17 +39,17 @@ export default function CheckoutScreen() {
           <View className="flex-row">
             <View className="w-20 h-20 bg-gray-200 rounded-xl overflow-hidden mr-4">
                <Image
-                  source={require('../assets/images/img-home-1.png')}
+                  source={{ uri: "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=1200&auto=format&fit=crop" }}
                   className="w-full h-full"
-                  style={{ width: '100%', height: '100%' }}
+                  style={{ width: '100%', height: '100%', position: 'absolute' }}
                   contentFit="cover"
                 />
             </View>
             <View className="flex-1">
               <View className="bg-gray-200 self-start px-2 py-1 rounded-full mb-1.5">
-                <Text className="text-[9px] font-bold text-gray-800 uppercase tracking-wider">BOOKING MEETING ROOM</Text>
+                <Text className="text-[9px] font-bold text-gray-800 uppercase tracking-wider">FULL-DAY PASS</Text>
               </View>
-              <Text className="text-[#151C27] font-bold text-sm mb-1.5">Meeting Room 3</Text>
+              <Text className="text-[#151C27] font-bold text-sm mb-1.5">FlexSpace Premium Room</Text>
               <View className="flex-row items-center mb-1.5">
                 <MapPin color="#9ca3af" size={12} />
                 <Text className="text-gray-400 text-[10px] ml-1">FlexSpace Riyadh Central</Text>
@@ -63,8 +63,8 @@ export default function CheckoutScreen() {
         <View className="bg-white mx-5 mb-4 rounded-3xl p-5 shadow-sm shadow-black/5">
           <View className="flex-row items-center justify-between mb-4">
             <View>
-              <Text className="text-gray-400 text-[10px] font-bold tracking-wider mb-1 uppercase">PRICE PER HOUR</Text>
-              <Text className="text-xl font-bold text-[#151C27]">SAR 120</Text>
+              <Text className="text-gray-400 text-[10px] font-bold tracking-wider mb-1 uppercase">PRICE PER DAY</Text>
+              <Text className="text-xl font-bold text-[#151C27]">SAR 400</Text>
             </View>
             <View className="flex-row items-center">
               <View className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
@@ -78,20 +78,16 @@ export default function CheckoutScreen() {
               <Text className="text-gray-600 text-[9px] font-bold mb-1 uppercase tracking-wider">DATE</Text>
               <Text className="text-[#151C27] text-xs font-bold">Oct 24, 2023</Text>
             </View>
-            <View className="flex-1 p-3 border-r border-gray-100">
-              <Text className="text-gray-600 text-[9px] font-bold mb-1 uppercase tracking-wider">START TIME</Text>
-              <Text className="text-[#151C27] text-xs font-bold">08:00 AM</Text>
-            </View>
             <View className="flex-1 p-3">
-              <Text className="text-gray-600 text-[9px] font-bold mb-1 uppercase tracking-wider">END TIME</Text>
-              <Text className="text-[#151C27] text-xs font-bold">10:00 AM</Text>
+              <Text className="text-gray-600 text-[9px] font-bold mb-1 uppercase tracking-wider">QUANTITY</Text>
+              <Text className="text-[#151C27] text-xs font-bold">1 ROOM</Text>
             </View>
           </View>
 
           {/* Calculation */}
           <View className="flex-row justify-between mb-2">
-            <Text className="text-gray-500 text-[13px]">SAR 120 × 2 hours</Text>
-            <Text className="text-gray-500 text-[13px]">SAR 240</Text>
+            <Text className="text-gray-500 text-[13px]">SAR 400 × 1 ROOM</Text>
+            <Text className="text-gray-500 text-[13px]">SAR 400</Text>
           </View>
           <View className="flex-row justify-between mb-5">
             <Text className="text-gray-500 text-[13px]">Service Fee</Text>
@@ -101,7 +97,7 @@ export default function CheckoutScreen() {
           {/* Total */}
           <View className="border-t border-dashed border-gray-300 pt-5 flex-row justify-between items-center">
             <Text className="text-gray-500 font-bold text-sm">Total</Text>
-            <Text className="text-[#151C27] font-bold text-[22px]">SAR 280</Text>
+            <Text className="text-[#151C27] font-bold text-[22px]">SAR 440</Text>
           </View>
         </View>
 
@@ -222,7 +218,7 @@ export default function CheckoutScreen() {
       <View className="absolute bottom-0 left-0 right-0 bg-[#F5F5F5] px-5 py-4 pb-8 border-t border-gray-100">
         <Pressable 
           onPress={() => router.push('/booking-confirmed' as never)}
-          className="bg-[#8B6E32] w-full py-4 rounded-xl items-center shadow-sm shadow-black/5 active:bg-[#725a29]"
+          className="bg-black w-full py-4 rounded-xl items-center shadow-sm shadow-black/5 active:bg-gray-800"
         >
           <Text className="text-white font-bold text-sm">Complete Booking</Text>
         </Pressable>
