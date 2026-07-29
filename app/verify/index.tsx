@@ -37,7 +37,11 @@ export default function VerifyScreen() {
 
     const success = await verifyOTP(params.phone as string || '000', otp);
     if (success) {
-      router.replace("/(tabs)");
+      if (params.redirect) {
+        router.replace(params.redirect as never);
+      } else {
+        router.replace("/(tabs)");
+      }
     } else {
       // Small timeout to allow Zustand to update the error state
       setTimeout(() => {

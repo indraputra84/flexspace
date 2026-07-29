@@ -15,10 +15,11 @@ const roomImages = [
   'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1517502884422-41eaead166d4?auto=format&fit=crop&q=80',
   'https://images.unsplash.com/photo-1604328698692-f76ea9498e76?auto=format&fit=crop&q=80',
-  'https://images.unsplash.com/photo-1582653211939-95a6ec89f417?auto=format&fit=crop&q=80'
+  'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&q=80'
 ];
 
 const facilities = ['High-speed Wi-Fi', '4K Display', 'Premium Coffee', 'Glass Whiteboard', 'Climate Control', 'Secured Printing', 'Ergonomic Chairs', 'Projector'];
+const services = ['Reception Services', 'Security Services', 'Cleaning Services', 'IT Support', 'Mail Handling'];
 
 function getRandomItem(arr: any[]) {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -42,7 +43,14 @@ async function seed() {
         description: `Premium workspace offering state-of-the-art facilities for professionals and businesses in District ${i}.`,
         category: getRandomItem(categories),
         pricePerDay: Math.floor(Math.random() * 500) + 200,
+        pricePerMonth: Math.floor(Math.random() * 5000) + 2000,
+        contractPeriod: '6 Month',
         images: getRandomSubset(buildingImages, 3),
+        size: `${Math.floor(Math.random() * 50) + 20} m²`,
+        capacity: `${Math.floor(Math.random() * 20) + 5} people`,
+        operatingHours: '08:00-20:00',
+        facilities: getRandomSubset(facilities, 4),
+        services: getRandomSubset(services, 3),
       }).returning();
       
       for (let j = 1; j <= 3; j++) {

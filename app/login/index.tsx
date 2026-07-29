@@ -3,13 +3,14 @@ import { View, Text, TextInput, TouchableOpacity, useWindowDimensions, KeyboardA
 import { Image } from "expo-image";
 import { ChevronDown, ArrowRight, User } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
 
 export default function LoginScreen() {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const params = useLocalSearchParams();
   const [phoneNumber, setPhoneNumber] = React.useState("");
   
   const { requestOTP, isLoading } = useAuthStore();
@@ -17,12 +18,18 @@ export default function LoginScreen() {
   const handleSendOTP = async () => {
     if (!phoneNumber) return;
     const success = await requestOTP(phoneNumber);
+    
+    const verifyParams: any = { phone: phoneNumber };
+    if (params.redirect) {
+      verifyParams.redirect = params.redirect;
+    }
+
     if (success) {
-      router.push({ pathname: "/verify", params: { phone: phoneNumber } } as any);
+      router.replace({ pathname: "/verify", params: verifyParams });
     } else {
       // Allow moving to verify screen for testing even if backend fails
       alert("Note: Proceeding to verify screen for testing despite backend failure.");
-      router.push({ pathname: "/verify", params: { phone: phoneNumber } } as any);
+      router.replace({ pathname: "/verify", params: verifyParams });
     }
   };
 

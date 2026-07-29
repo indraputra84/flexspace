@@ -25,8 +25,8 @@ export const transactionRoutes = new Elysia({ prefix: '/transactions' })
       userId: t.String(),
       buildingId: t.Optional(t.String()),
       roomId: t.Optional(t.String()),
-      startDate: t.Date(),
-      endDate: t.Date(),
+      startDate: t.String(),
+      endDate: t.String(),
       totalPrice: t.Number()
     })
   });

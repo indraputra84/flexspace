@@ -16,14 +16,19 @@ export const transactionController = {
     userId: string; 
     buildingId?: string; 
     roomId?: string; 
-    startDate: Date; 
-    endDate: Date; 
+    startDate: string; 
+    endDate: string; 
     totalPrice: number; 
   }) {
     if (!data.buildingId && !data.roomId) {
       throw new Error("Either buildingId or roomId must be provided.");
     }
-    const result = await db.insert(transactions).values(data).returning();
+    const result = await db.insert(transactions).values({
+      ...data,
+      totalPrice: Math.round(data.totalPrice),
+      startDate: new Date(data.startDate),
+      endDate: new Date(data.endDate)
+    }).returning();
     return result[0];
   }
 };

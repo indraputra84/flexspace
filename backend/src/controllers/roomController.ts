@@ -8,8 +8,13 @@ export const roomController = {
   },
   
   async getRoomById(id: string) {
-    const result = await db.select().from(rooms).where(eq(rooms.id, id));
-    return result[0] || null;
+    const result = await db.query.rooms.findFirst({
+      where: eq(rooms.id, id),
+      with: {
+        building: true
+      }
+    });
+    return result || null;
   },
 
   async createRoom(data: { 

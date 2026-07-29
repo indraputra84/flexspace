@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
@@ -16,7 +16,10 @@ import {
   Printer,
   Users
 } from 'lucide-react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
+import { useBuildingStore } from '@/store/buildingStore';
+import { useAuthStore } from '@/store/authStore';
+import { ActivityIndicator } from 'react-native';
 
 const { width } = Dimensions.get('window');
 
@@ -28,15 +31,43 @@ const images = [
 
 export default function OfficeSpaceDetailsNew() {
   const router = useRouter();
+  const { id } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
+  const { currentBuilding: building, fetchBuildingById, isLoading } = useBuildingStore();
+  const { user } = useAuthStore();
+
+  const handleInquiries = () => {
+    if (!user) {
+      router.push({ pathname: '/login', params: { redirect: '/checkout-booking' } });
+    } else {
+      router.push('/checkout-booking');
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      fetchBuildingById(id as string);
+    }
+  }, [id]);
+
+  if (isLoading || !building) {
+    return (
+      <View className="flex-1 items-center justify-center bg-[#FAFAFA]">
+        <ActivityIndicator size="large" color="#000" />
+      </View>
+    );
+  }
+
+  const buildingImages = building.images && building.images.length > 0 ? building.images : images;
+
   const handlePrevImage = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+    setCurrentImageIndex((prev) => (prev === 0 ? buildingImages.length - 1 : prev - 1));
   };
 
   const handleNextImage = () => {
-    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+    setCurrentImageIndex((prev) => (prev === buildingImages.length - 1 ? 0 : prev + 1));
   };
 
   return (
@@ -48,7 +79,7 @@ export default function OfficeSpaceDetailsNew() {
         <View className="px-4 pt-4">
           <View className="relative w-full h-[280px] rounded-[28px] overflow-hidden">
             <Image 
-              source={{ uri: images[currentImageIndex] }} 
+              source={{ uri: buildingImages[currentImageIndex] }} 
               className="w-full h-full"
               resizeMode="cover"
             />
@@ -88,10 +119,10 @@ export default function OfficeSpaceDetailsNew() {
           </View>
 
           {/* Title & Location */}
-          <Text className="text-2xl font-bold text-gray-900 mb-2">Private Office A01</Text>
+          <Text className="text-2xl font-bold text-gray-900 mb-2">{building.name}</Text>
           <View className="flex-row items-center mb-6">
             <MapPin size={16} color="#9CA3AF" />
-            <Text className="text-gray-500 ml-1 text-sm">FlexSpace Riyadh North, Floor 3</Text>
+            <Text className="text-gray-500 ml-1 text-sm">{building.location || 'FlexSpace Riyadh North, Floor 3'}</Text>
           </View>
 
           {/* Metrics Cards */}
@@ -108,7 +139,7 @@ export default function OfficeSpaceDetailsNew() {
               <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                 <Clock size={20} color="#374151" />
               </View>
-              <Text className="font-bold text-gray-900 mb-1">6 Month</Text>
+              <Text className="font-bold text-gray-900 mb-1">{building.contractPeriod || '6 Month'}</Text>
               <Text className="text-xs text-gray-400">Contract Period</Text>
             </View>
 
@@ -116,7 +147,7 @@ export default function OfficeSpaceDetailsNew() {
               <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                 <Maximize2 size={20} color="#374151" />
               </View>
-              <Text className="font-bold text-gray-900 mb-1">65 m²</Text>
+              <Text className="font-bold text-gray-900 mb-1">{building.size || '65 m²'}</Text>
               <Text className="text-xs text-gray-400">Office Size</Text>
             </View>
           </View>
@@ -125,7 +156,7 @@ export default function OfficeSpaceDetailsNew() {
           <View className="mb-8">
             <Text className="text-[20px] font-bold text-black mb-3">About This Space</Text>
             <Text className="text-gray-500 text-sm leading-6">
-              A fully furnished private office designed for small teams, offering a comfortable, professional, and secure workspace with essential furniture, high-speed internet, and access to shared facilities.
+              {building.description || "A fully furnished private office designed for small teams, offering a comfortable, professional, and secure workspace with essential furniture, high-speed internet, and access to shared facilities."}
             </Text>
           </View>
 
@@ -133,12 +164,16 @@ export default function OfficeSpaceDetailsNew() {
           <View className="mb-8">
             <Text className="text-lg font-bold text-gray-900 mb-4">Room Facilities</Text>
             <View className="flex-row flex-wrap gap-3">
-              <FacilityPill icon={<Wifi size={16} color="#374151" />} label="High-speed Wi-Fi" />
-              <FacilityPill icon={<Monitor size={16} color="#374151" />} label="4K Display" />
-              <FacilityPill icon={<Coffee size={16} color="#374151" />} label="Premium Coffee" />
-              <FacilityPill icon={<PenTool size={16} color="#374151" />} label="Glass Whiteboard" />
-              <FacilityPill icon={<ThermometerSnowflake size={16} color="#374151" />} label="Climate Control" />
-              <FacilityPill icon={<Printer size={16} color="#374151" />} label="Secured Printing" />
+              {(building.facilities || []).map((facility: string, idx: number) => {
+                let icon = <Wifi size={16} color="#374151" />;
+                if (facility.includes('Display')) icon = <Monitor size={16} color="#374151" />;
+                if (facility.includes('Coffee')) icon = <Coffee size={16} color="#374151" />;
+                if (facility.includes('Whiteboard')) icon = <PenTool size={16} color="#374151" />;
+                if (facility.includes('Climate')) icon = <ThermometerSnowflake size={16} color="#374151" />;
+                if (facility.includes('Print')) icon = <Printer size={16} color="#374151" />;
+                
+                return <FacilityPill key={idx} icon={icon} label={facility} />;
+              })}
             </View>
           </View>
 
@@ -158,7 +193,7 @@ export default function OfficeSpaceDetailsNew() {
                 <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                   <Users size={20} color="#374151" />
                 </View>
-                <Text className="font-bold text-gray-900 mb-1">8–10 People</Text>
+                <Text className="font-bold text-gray-900 mb-1">{building.capacity || '8–10 People'}</Text>
                 <Text className="text-xs text-gray-400">Recommended capacity</Text>
               </View>
             </View>
@@ -172,22 +207,13 @@ export default function OfficeSpaceDetailsNew() {
               showsHorizontalScrollIndicator={false} 
               contentContainerStyle={{ paddingRight: 16 }}
             >
-              <ServiceCard 
-                image="https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop" 
-                title="Reception Services" 
-              />
-              <ServiceCard 
-                image="https://images.unsplash.com/photo-1621252179027-9d7fb84b2e59?q=80&w=2070&auto=format&fit=crop" 
-                title="Security Services" 
-              />
-              <ServiceCard 
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop" 
-                title="Cleaning Services" 
-              />
-              <ServiceCard 
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop" 
-                title="IT Support" 
-              />
+              {(building.services || ['Reception Services', 'Security Services', 'Cleaning Services']).map((service, index) => (
+                <ServiceCard 
+                  key={index}
+                  image={`https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop`}
+                  title={service} 
+                />
+              ))}
             </ScrollView>
           </View>
 
@@ -200,11 +226,11 @@ export default function OfficeSpaceDetailsNew() {
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <View>
-          <Text className="text-xl font-bold text-gray-900">SAR 10,000</Text>
+          <Text className="text-xl font-bold text-gray-900">SAR {building.pricePerMonth ? building.pricePerMonth : building.pricePerDay * 30}</Text>
           <Text className="text-xs text-gray-500 mt-1">Monthly Payment</Text>
         </View>
         <TouchableOpacity 
-          onPress={() => router.push('/checkout-booking')}
+          onPress={handleInquiries}
           className="bg-black px-8 py-4 rounded-xl"
         >
           <Text className="text-white font-bold">Request Inquiries</Text>

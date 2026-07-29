@@ -20,8 +20,11 @@ import {
   Check,
   X
 } from 'lucide-react-native';
-import { Stack, useRouter } from 'expo-router';
+import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { Calendar } from 'react-native-calendars';
+import { useBuildingStore } from '@/store/buildingStore';
+import { useAuthStore } from '@/store/authStore';
+import api from '@/lib/api';
 
 const requestTypeOptions = [
   "Request more information",
@@ -33,12 +36,31 @@ const requestTypeOptions = [
 export default function CheckoutBooking() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const [useMyInfo, setUseMyInfo] = useState(false);
+  const params = useLocalSearchParams();
+
+  const { currentBuilding } = useBuildingStore();
+  const { user } = useAuthStore();
+  
+  const [useMyInfo, setUseMyInfo] = useState(!!user);
+
+  const [fullName, setFullName] = useState('');
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Form States
   const [requestType, setRequestType] = useState('');
   const [moveInDate, setMoveInDate] = useState('');
   const [tourDate, setTourDate] = useState('');
+
+  React.useEffect(() => {
+    if (useMyInfo && user) {
+      setFullName(user.name || '');
+      setPhoneNumber(user.phoneNumber || '');
+    } else {
+      setFullName('');
+      setPhoneNumber('');
+    }
+  }, [useMyInfo, user]);
 
   // Modal States
   const [showRequestModal, setShowRequestModal] = useState(false);
@@ -55,6 +77,34 @@ export default function CheckoutBooking() {
   const openCalendar = (field: 'moveIn' | 'tour') => {
     setActiveDateField(field);
     setShowCalendarModal(true);
+  };
+
+  const handleCompleteBooking = async () => {
+    if (!user) return;
+    setIsSubmitting(true);
+    
+    // For Office Spaces, we'll assume a 1 month period from moveInDate if present, or today if not.
+    const startDate = moveInDate ? new Date(moveInDate) : new Date();
+    let endDate = new Date(startDate);
+    endDate.setMonth(startDate.getMonth() + 1);
+
+    const price = currentBuilding?.pricePerMonth || (currentBuilding?.pricePerDay ? currentBuilding.pricePerDay * 30 : 10000);
+
+    try {
+      await api.post('/transactions', {
+        userId: user.id,
+        buildingId: currentBuilding?.id,
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        totalPrice: price
+      });
+      router.push('/booking-confirmed' as never);
+    } catch (err) {
+      console.error("Booking error:", err);
+      alert("Failed to complete booking. Please try again.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -86,7 +136,7 @@ export default function CheckoutBooking() {
             <Text className="text-base font-bold text-gray-900 mb-3 ml-1">Room Details</Text>
             <View className="bg-white p-4 rounded-2xl shadow-sm mb-6 flex-row">
               <Image 
-                source={{ uri: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop' }} 
+                source={{ uri: currentBuilding?.images?.[0] || 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop' }} 
                 className="w-24 h-24 rounded-xl"
                 resizeMode="cover"
               />
@@ -95,13 +145,13 @@ export default function CheckoutBooking() {
                   <View className="bg-gray-100 self-start px-2 py-1 rounded-md mb-1.5">
                     <Text className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Office Space</Text>
                   </View>
-                  <Text className="text-base font-bold text-gray-900 mb-1">Private Office A01</Text>
+                  <Text className="text-base font-bold text-gray-900 mb-1">{currentBuilding?.name || 'Private Office A01'}</Text>
                   <View className="flex-row items-center mb-1">
                     <MapPin size={12} color="#9CA3AF" />
-                    <Text className="text-gray-400 ml-1 text-xs">FlexSpace Riyadh North, Floor 3</Text>
+                    <Text className="text-gray-400 ml-1 text-xs">{currentBuilding?.location || 'FlexSpace Riyadh North, Floor 3'}</Text>
                   </View>
                 </View>
-                <Text className="text-[#BFA100] font-bold">SAR 10,000</Text>
+                <Text className="text-[#BFA100] font-bold">SAR {currentBuilding?.pricePerMonth || (currentBuilding?.pricePerDay ? currentBuilding.pricePerDay * 30 : 10000)} / Month</Text>
               </View>
             </View>
 
@@ -126,13 +176,21 @@ export default function CheckoutBooking() {
               </View>
 
               {/* Form Fields */}
-              <CustomInput label="Full Name" required placeholder="Enter here" />
+              <CustomInput 
+                label="Full Name" 
+                required 
+                placeholder="Enter here" 
+                value={fullName}
+                onChangeText={setFullName}
+              />
               
               <CustomInput 
                 label="Phone Number" 
                 required 
                 placeholder="Enter here" 
                 keyboardType="phone-pad" 
+                value={phoneNumber}
+                onChangeText={setPhoneNumber}
               />
               
               <CustomInput label="Company Name" placeholder="Enter here" />
@@ -190,10 +248,11 @@ export default function CheckoutBooking() {
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <TouchableOpacity 
-          onPress={() => router.push('/booking-confirmed')}
-          className="bg-black w-full py-4 rounded-xl items-center justify-center"
+          onPress={handleCompleteBooking}
+          disabled={isSubmitting}
+          className={`w-full py-4 rounded-xl items-center justify-center ${isSubmitting ? 'bg-gray-400' : 'bg-black'}`}
         >
-          <Text className="text-white font-bold text-base">Complete Booking</Text>
+          <Text className="text-white font-bold text-base">{isSubmitting ? 'Processing...' : 'Complete Booking'}</Text>
         </TouchableOpacity>
       </View>
 
@@ -261,8 +320,8 @@ export default function CheckoutBooking() {
 }
 
 // Subcomponents
-function CustomInput({ label, required, placeholder, value, icon, multiline, keyboardType, isDropdown, onPress }: any) {
-  const [isFocused, setIsFocused] = React.useState(false);
+function CustomInput({ label, required, placeholder, value, onChangeText, icon, multiline, keyboardType, isDropdown, onPress }: any) {
+  const [isFocused, React_useState] = React.useState(false);
 
   return (
     <View className="mb-3">
@@ -287,8 +346,9 @@ function CustomInput({ label, required, placeholder, value, icon, multiline, key
             placeholder={placeholder}
             placeholderTextColor="#d1d5db"
             value={value}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
+            onChangeText={onChangeText}
+            onFocus={() => React_useState(true)}
+            onBlur={() => React_useState(false)}
             className="flex-1 text-[#151C27] text-sm outline-none"
             style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
             multiline={multiline}

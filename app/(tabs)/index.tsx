@@ -5,9 +5,10 @@ import {
   PrivateSuiteCard,
 } from '@/components/home';
 import { FullDayPassCard, OfficeSpaceCard, MeetingRoomCard as MeetingRoomCardGlobal } from '@/components/cards';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
+import { useBuildingStore } from '@/store/buildingStore';
 
 const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
   <View className="mb-4">
@@ -27,8 +28,17 @@ const Section = ({ title, children }: { title: string, children: React.ReactNode
 export default function HomeScreen() {
   const router = useRouter();
   const [spaceType, setSpaceType] = useState('Coworking Desk');
-  const [capacity, setCapacity] = useState('1-2 People');
+  const [capacityState, setCapacityState] = useState('1-2 People');
   const [selectedCategory, setSelectedCategory] = useState('1'); // 1 = Meeting Rooms, 2 = Office Spaces, 3 = Full-Day Pass
+  const { buildings, fetchBuildings } = useBuildingStore();
+
+  useEffect(() => {
+    fetchBuildings();
+  }, []);
+
+  const meetingRoomsBuildings = buildings.filter(b => b.category === 'Meeting Rooms');
+  const officeSpacesBuildings = buildings.filter(b => b.category === 'Office Spaces');
+  const fullDayPassBuildings = buildings.filter(b => b.category === 'Full Day Pass');
 
   return (
     <ScrollView className="flex-1 bg-page-bg" showsVerticalScrollIndicator={false}>
@@ -36,8 +46,8 @@ export default function HomeScreen() {
       <SearchCard
         spaceType={spaceType}
         setSpaceType={setSpaceType}
-        capacity={capacity}
-        setCapacity={setCapacity}
+        capacity={capacityState}
+        setCapacity={setCapacityState}
       />
       
       <CategoryTabs
@@ -53,98 +63,93 @@ export default function HomeScreen() {
       >
         {selectedCategory === '1' && (
           <>
-            <View className="w-[320px]">
-              <MeetingRoomCardGlobal 
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
-                title="Meeting Room 3"
-                price="200"
-                onPress={() => router.push('/meeting-room-details' as never)}
-              />
-            </View>
-            <View className="w-[320px]">
-              <MeetingRoomCardGlobal 
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
-                title="Meeting Room 5"
-                size="35 m²"
-                capacity="12 people"
-                price="280"
-                onPress={() => router.push('/meeting-room-details' as never)}
-              />
-            </View>
+            {meetingRoomsBuildings.map((building) => (
+              <View className="w-[320px]" key={building.id}>
+                <MeetingRoomCardGlobal 
+                  image={building.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"}
+                  title={building.name}
+                  size={building.size || "28 m²"}
+                  capacity={building.capacity || "10 people"}
+                  operatingHours={building.operatingHours || "08:00–20:00"}
+                  facilities={building.facilities || ["Projector", "Whiteboard", "Wi-Fi", "Video Conference"]}
+                  price={building.pricePerDay.toString()}
+                  onPress={() => router.push({ pathname: '/meeting-room-details', params: { id: building.id } } as never)}
+                />
+              </View>
+            ))}
           </>
         )}
         {selectedCategory === '2' && (
           <>
-            <View className="w-[320px]">
-              <OfficeSpaceCard
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
-                title="Private Office A01"
-                price="4,500"
-                onPress={() => router.push('/office-space-details-new' as never)}
-              />
-            </View>
-            <View className="w-[320px]">
-              <OfficeSpaceCard
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
-                title="Private Office B02"
-                capacity="8 people"
-                price="5,200"
-                onPress={() => router.push('/office-space-details-new' as never)}
-              />
-            </View>
+            {officeSpacesBuildings.map((building) => (
+              <View className="w-[320px]" key={building.id}>
+                <OfficeSpaceCard
+                  image={building.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"}
+                  title={building.name}
+                  capacity={building.capacity || "8 people"}
+                  price={building.pricePerMonth ? building.pricePerMonth.toString() : (building.pricePerDay * 30).toString()}
+                  onPress={() => router.push({ pathname: '/office-space-details-new', params: { id: building.id } } as never)}
+                />
+              </View>
+            ))}
           </>
         )}
         {selectedCategory === '3' && (
           <>
-            <View className="w-[320px]">
-              <FullDayPassCard 
-                onPress={() => router.push('/details' as never)}
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
-                title="Skyline Executive Suite"
-                price="450"
-              />
-            </View>
-            <View className="w-[320px]">
-              <FullDayPassCard 
-                onPress={() => router.push('/details' as never)}
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
-                title="Private Office A01"
-                capacity="8 people"
-                price="450"
-              />
-            </View>
+            {fullDayPassBuildings.map((building) => (
+              <View className="w-[320px]" key={building.id}>
+                <FullDayPassCard 
+                  onPress={() => router.push({ pathname: '/details', params: { id: building.id } } as never)}
+                  image={building.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"}
+                  title={building.name}
+                  capacity={building.capacity || "8 people"}
+                  price={building.pricePerDay.toString()}
+                />
+              </View>
+            ))}
           </>
         )}
       </ScrollView>
 
       <View className="">
         <Section title="One Full Day Pass">
-          <FullDayPassCard
-            image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
-            title="Private Office A01"
-            price="450"
-            onPress={() => router.push('/details' as never)}
-          />
+          {fullDayPassBuildings.slice(0, 1).map(building => (
+            <FullDayPassCard
+              key={building.id}
+              image={building.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"}
+              title={building.name}
+              capacity={building.capacity || "8 people"}
+              price={building.pricePerDay.toString()}
+              onPress={() => router.push({ pathname: '/details', params: { id: building.id } } as never)}
+            />
+          ))}
         </Section>
         
         <Section title="Booking Meeting Room">
-          <MeetingRoomCardGlobal
-            image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"
-            title="Meeting Room 3"
-            size="28 m²"
-            capacity="10 people"
-            price="200"
-            onPress={() => router.push('/meeting-room-details' as never)}
-          />
+          {meetingRoomsBuildings.slice(0, 1).map(building => (
+            <MeetingRoomCardGlobal
+              key={building.id}
+              image={building.images?.[0] || "https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=800&auto=format&fit=crop"}
+              title={building.name}
+              size={building.size || "28 m²"}
+              capacity={building.capacity || "10 people"}
+              price={building.pricePerDay.toString()}
+              onPress={() => router.push({ pathname: '/meeting-room-details', params: { id: building.id } } as never)}
+            />
+          ))}
         </Section>
 
         <Section title="Private Office">
-          <OfficeSpaceCard
-            image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"
-            title="Private Office A01"
-            price="4,500"
-            onPress={() => router.push('/office-space-details-new' as never)}
-          />
+          {officeSpacesBuildings.slice(0, 1).map(building => (
+            <OfficeSpaceCard
+              key={building.id}
+              image={building.images?.[0] || "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=800&auto=format&fit=crop"}
+              title={building.name}
+              capacity={building.capacity || "8 people"}
+              price={building.pricePerMonth ? building.pricePerMonth.toString() : (building.pricePerDay * 30).toString()}
+              onPress={() => router.push({ pathname: '/office-space-details-new', params: { id: building.id } } as never)}
+            />
+          ))}
         </Section>
       </View>
     </ScrollView>
