@@ -50,8 +50,8 @@ export default function OnboardingScreen() {
     if (currentIndex < ONBOARDING_DATA.length - 1) {
       flatListRef.current?.scrollToIndex({ index: currentIndex + 1, animated: true });
     } else {
-      // Go to main app (tabs)
-      router.replace("/(tabs)");
+      // Go to login screen
+      router.replace("/login" as any);
     }
   };
 
