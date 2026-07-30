@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 import { Search } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useGlobalSearchParams } from 'expo-router';
 import { FullDayPassCard, OfficeSpaceCard, MeetingRoomCard } from '@/components/cards';
 import { useBuildingStore } from '@/store/buildingStore';
 import { useRoomStore } from '@/store/roomStore';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type FilterType = 'MEETING ROOM' | 'FULL DAY' | 'OFFICE';
 
@@ -21,9 +23,17 @@ const sectionTitles: Record<FilterType, { title: string }> = {
 };
 
 export default function ExploreScreen() {
+  const insets = useSafeAreaInsets();
   const router = useRouter();
-  const [activeFilter, setActiveFilter] = useState<FilterType>('FULL DAY');
+  const params = useGlobalSearchParams();
+  const [activeFilter, setActiveFilter] = useState<FilterType>((params.filter as FilterType) || 'FULL DAY');
   const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    if (params.filter && ['MEETING ROOM', 'FULL DAY', 'OFFICE'].includes(params.filter as string)) {
+      setActiveFilter(params.filter as FilterType);
+    }
+  }, [params.filter]);
   const [tabLoading, setTabLoading] = useState(false);
 
   const handleFilterChange = (filter: FilterType) => {
@@ -65,20 +75,42 @@ export default function ExploreScreen() {
       <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 100 }}>
         
         {/* Dark Header Section */}
-        <View className="bg-black pt-20 pb-28 px-6 rounded-b-[40px] relative overflow-hidden">
-          <Text className="text-white text-[28px] font-bold">{headerTitles[activeFilter]}</Text>
+        <View 
+          className="px-5 w-full relative overflow-hidden"
+          style={{ 
+            height: 285,
+            borderBottomLeftRadius: 16, 
+            borderBottomRightRadius: 16,
+            paddingTop: insets.top,
+            backgroundColor: "rgba(0,0,0,0.9)",
+          }}
+        >
+          <Image
+            source={require("../../assets/images/img-vector-black1.png")}
+            style={{
+              position: "absolute",
+              top: 50,
+              right: 10,
+              width: "100%",
+              height: "100%",
+            }}
+            contentFit="cover"
+          />
+          <View className="relative z-10 flex-row items-center w-full h-full">
+            <Text className="text-white text-[24px] font-normal leading-[32px]">{headerTitles[activeFilter]}</Text>
+          </View>
         </View>
 
         {/* Floating Search Card */}
         <View className="bg-white mx-5 -mt-20 rounded-3xl p-5 shadow-sm shadow-black/5 z-10 border border-gray-50">
-          <Text className="text-gray-900 font-bold text-sm mb-3">Search Location</Text>
+          <Text className="text-black font-semibold text-[15px] leading-5.5 mb-3">Search Location</Text>
           
           <View className="bg-[#F8F9FA] rounded-xl flex-row items-center px-4 py-3.5 mb-4 border border-transparent">
-            <Search color="#151C27" size={20} className="mr-3" />
+            <Search color="#151C27" size={20} className="mr-4" />
             <TextInput 
               placeholder="Search here" 
               placeholderTextColor="#9CA3AF" 
-              className="flex-1 text-[#151C27] text-sm outline-none" 
+              className="flex-1 text-[#151C27] text-sm outline-none ml-4" 
               style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
               value={searchQuery}
               onChangeText={setSearchQuery}
@@ -90,9 +122,9 @@ export default function ExploreScreen() {
               <TouchableOpacity 
                 key={filter}
                 onPress={() => handleFilterChange(filter)}
-                className={`px-3 py-2.5 rounded-lg flex-1 mx-1 items-center justify-center ${activeFilter === filter ? 'bg-black shadow-sm' : 'bg-[#FAFAFA]'}`}
+                className={`px-4 py-3 rounded-lg flex-1 mx-1 items-center justify-center ${activeFilter === filter ? 'bg-[#050505]' : 'bg-[#FAFAFA]'}`}
               >
-                <Text className={`text-[10px] font-bold tracking-wider ${activeFilter === filter ? 'text-white' : 'text-gray-500'}`}>
+                <Text className={`text-xs font-normal ${activeFilter === filter ? 'text-white' : 'text-gray-500'}`}>
                   {filter}
                 </Text>
               </TouchableOpacity>
@@ -100,7 +132,7 @@ export default function ExploreScreen() {
           </View>
           
           <TouchableOpacity className="bg-black w-full py-4 rounded-xl items-center justify-center shadow-sm">
-            <Text className="text-white font-bold text-sm">Search Result</Text>
+            <Text className="text-white font-medium text-base leading-6">Search Result</Text>
           </TouchableOpacity>
         </View>
 

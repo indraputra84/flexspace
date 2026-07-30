@@ -195,15 +195,17 @@ export default function BookingDetailsScreen() {
             </View>
           </View>
 
-          <View className="flex-row">
-            <View className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-4">
-              <Clock size={18} color="#151C27" />
+          {transaction.type !== 'inquiry' && (
+            <View className="flex-row">
+              <View className="w-10 h-10 rounded-full bg-gray-50 items-center justify-center mr-4">
+                <Clock size={18} color="#151C27" />
+              </View>
+              <View>
+                <Text className="text-gray-400 text-[10px] font-bold uppercase tracking-wider mb-1">Time</Text>
+                <Text className="text-gray-900 font-bold text-sm">{isRoom ? timeStr : 'Full Day'}</Text>
+              </View>
             </View>
-            <View>
-              <Text className="text-gray-400 text-[10px] font-bold uppercase tracking-wider mb-1">Time</Text>
-              <Text className="text-gray-900 font-bold text-sm">{isRoom ? timeStr : 'Full Day'}</Text>
-            </View>
-          </View>
+          )}
         </View>
 
         {/* Payment Summary */}

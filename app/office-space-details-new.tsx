@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions, StyleSheet } from 'react-native';
+import { View, Text, Image, ScrollView, TouchableOpacity, Dimensions, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { 
   ChevronLeft, 
@@ -14,20 +14,13 @@ import {
   PenTool, 
   ThermometerSnowflake, 
   Printer,
-  Users
+  Users,
+  Snowflake
 } from 'lucide-react-native';
 import { Stack, useRouter, useLocalSearchParams } from 'expo-router';
 import { useBuildingStore } from '@/store/buildingStore';
-import { useAuthStore } from '@/store/authStore';
-import { ActivityIndicator } from 'react-native';
 
 const { width } = Dimensions.get('window');
-
-const images = [
-  'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop',
-  'https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop'
-];
 
 export default function OfficeSpaceDetailsNew() {
   const router = useRouter();
@@ -36,15 +29,6 @@ export default function OfficeSpaceDetailsNew() {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
   const { currentBuilding: building, fetchBuildingById, isLoading } = useBuildingStore();
-  const { user } = useAuthStore();
-
-  const handleInquiries = () => {
-    if (!user) {
-      router.push({ pathname: '/login', params: { redirect: '/checkout-booking' } });
-    } else {
-      router.push('/checkout-booking');
-    }
-  };
 
   useEffect(() => {
     if (id) {
@@ -60,14 +44,19 @@ export default function OfficeSpaceDetailsNew() {
     );
   }
 
-  const buildingImages = building.images && building.images.length > 0 ? building.images : images;
+  const images = building.images && building.images.length > 0 
+    ? building.images 
+    : [
+        'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop',
+        'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop'
+      ];
 
   const handlePrevImage = () => {
-    setCurrentImageIndex((prev) => (prev === 0 ? buildingImages.length - 1 : prev - 1));
+    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
   };
 
   const handleNextImage = () => {
-    setCurrentImageIndex((prev) => (prev === buildingImages.length - 1 ? 0 : prev + 1));
+    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
   };
 
   return (
@@ -79,7 +68,7 @@ export default function OfficeSpaceDetailsNew() {
         <View className="px-4 pt-4">
           <View className="relative w-full h-[280px] rounded-[28px] overflow-hidden">
             <Image 
-              source={{ uri: buildingImages[currentImageIndex] }} 
+              source={{ uri: images[currentImageIndex] }} 
               className="w-full h-full"
               resizeMode="cover"
             />
@@ -115,105 +104,110 @@ export default function OfficeSpaceDetailsNew() {
           
           {/* Badge */}
           <View className="bg-gray-200 self-start px-3 py-1 rounded-full mb-3">
-            <Text className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Office Space</Text>
+            <Text className="text-[11px] font-normal text-black uppercase tracking-wider leading-4">Office Space</Text>
           </View>
 
           {/* Title & Location */}
-          <Text className="text-2xl font-bold text-gray-900 mb-2">{building.name}</Text>
+          <Text className="text-2xl font-bold text-gray-900 leading-9">{building.name}</Text>
           <View className="flex-row items-center mb-6">
-            <MapPin size={16} color="#9CA3AF" />
-            <Text className="text-gray-500 ml-1 text-sm">{building.location || 'FlexSpace Riyadh North, Floor 3'}</Text>
+            <MapPin size={16} color="#000000" />
+            <Text className="text-[#000000] ml-1 text-sm">{building.location || 'FlexSpace Riyadh North, Floor 3'}</Text>
           </View>
 
           {/* Metrics Cards */}
           <View className="flex-row justify-between mb-8 gap-2">
-            <View className="flex-1 bg-white p-4 rounded-2xl shadow-sm">
+            <View className="flex-1 bg-white p-3 rounded-lg">
               <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
-                <Building2 size={20} color="#374151" />
+                <Building2 size={18} color="#374151" />
               </View>
-              <Text className="font-bold text-gray-900 mb-1">Private</Text>
-              <Text className="text-xs text-gray-400">Office Type</Text>
+              <Text className="font-bold text-black mb-1 text-sm">Private</Text>
+              <Text className="text-xs text-[#444748]">Office Type</Text>
             </View>
             
-            <View className="flex-1 bg-white p-4 rounded-2xl shadow-sm">
+            <View className="flex-1 bg-white p-3 rounded-lg">
               <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
-                <Clock size={20} color="#374151" />
+                <Clock size={18} color="#374151" />
               </View>
-              <Text className="font-bold text-gray-900 mb-1">{building.contractPeriod || '6 Month'}</Text>
-              <Text className="text-xs text-gray-400">Contract Period</Text>
+              <Text className="font-bold text-black mb-1 text-sm">{building.contractPeriod || '6 Month'}</Text>
+              <Text className="text-xs text-[#444748]">Contract Period</Text>
             </View>
 
-            <View className="flex-1 bg-white p-4 rounded-2xl shadow-sm">
+            <View className="flex-1 bg-white p-3 rounded-lg">
               <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                 <Maximize2 size={20} color="#374151" />
               </View>
-              <Text className="font-bold text-gray-900 mb-1">{building.size || '65 m²'}</Text>
-              <Text className="text-xs text-gray-400">Office Size</Text>
+              <Text className="font-bold text-black mb-1 text-sm">{building.size || '65 m²'}</Text>
+              <Text className="text-xs text-[#444748]">Office Size</Text>
             </View>
           </View>
 
           {/* About This Space 1 */}
           <View className="mb-8">
             <Text className="text-[20px] font-bold text-black mb-3">About This Space</Text>
-            <Text className="text-gray-500 text-sm leading-6">
-              {building.description || "A fully furnished private office designed for small teams, offering a comfortable, professional, and secure workspace with essential furniture, high-speed internet, and access to shared facilities."}
+            <Text className="text-black text-sm leading-6">
+              {building.description || 'A fully furnished private office designed for small teams, offering a comfortable, professional, and secure workspace with essential furniture, high-speed internet, and access to shared facilities.'}
             </Text>
           </View>
 
           {/* Room Facilities */}
           <View className="mb-8">
-            <Text className="text-lg font-bold text-gray-900 mb-4">Room Facilities</Text>
+            <Text className="text-[20px] font-bold text-black mb-4">Room Facilities</Text>
             <View className="flex-row flex-wrap gap-3">
-              {(building.facilities || []).map((facility: string, idx: number) => {
-                let icon = <Wifi size={16} color="#374151" />;
-                if (facility.includes('Display')) icon = <Monitor size={16} color="#374151" />;
-                if (facility.includes('Coffee')) icon = <Coffee size={16} color="#374151" />;
-                if (facility.includes('Whiteboard')) icon = <PenTool size={16} color="#374151" />;
-                if (facility.includes('Climate')) icon = <ThermometerSnowflake size={16} color="#374151" />;
-                if (facility.includes('Print')) icon = <Printer size={16} color="#374151" />;
-                
-                return <FacilityPill key={idx} icon={icon} label={facility} />;
-              })}
+              <FacilityPill icon={<Wifi size={14} color="#374151" />} label="High-speed Wi-Fi" />
+              <FacilityPill icon={<Monitor size={14} color="#374151" />} label="4K Display" />
+              <FacilityPill icon={<Coffee size={14} color="#374151" />} label="Premium Coffee" />
+              <FacilityPill icon={<PenTool size={14} color="#374151" />} label="Glass Whiteboard" />
+              <FacilityPill icon={<Snowflake size={14} color="#374151" />} label="Climate Control" />
+              <FacilityPill icon={<Printer size={14} color="#374151" />} label="Secured Printing" />
             </View>
           </View>
 
           {/* About This Space 2 (Availability & Capacity) */}
           <View className="mb-8">
-            <Text className="text-lg font-bold text-gray-900 mb-4">About This Space</Text>
+            <Text className="text-[20px] font-bold text-black mb-4">About This Space</Text>
             <View className="flex-row gap-4">
-              <View className="flex-1 bg-white p-4 rounded-2xl shadow-sm">
+              <View className="flex-1 bg-white p-4 rounded-2xl">
                 <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                   <Clock size={20} color="#374151" />
                 </View>
-                <Text className="font-bold text-gray-900 mb-1">Available now</Text>
-                <Text className="text-xs text-gray-400">Availability</Text>
+                <Text className="font-bold text-black mb-1 text-sm leading-[150%]">Available now</Text>
+                <Text className="text-xs text-[#444748]">Availability</Text>
               </View>
               
-              <View className="flex-1 bg-white p-4 rounded-2xl shadow-sm">
+              <View className="flex-1 bg-white p-4 rounded-2xl ">
                 <View className="w-10 h-10 bg-gray-100 rounded-xl items-center justify-center mb-3">
                   <Users size={20} color="#374151" />
                 </View>
-                <Text className="font-bold text-gray-900 mb-1">{building.capacity || '8–10 People'}</Text>
-                <Text className="text-xs text-gray-400">Recommended capacity</Text>
+                <Text className="font-bold text-black mb-1 text-sm leading-[150%]">{building.capacity || '8–10 People'}</Text>
+                <Text className="text-xs text-[#444748]">Recommended capacity</Text>
               </View>
             </View>
           </View>
 
           {/* Services */}
           <View className="mb-8">
-            <Text className="text-lg font-bold text-gray-900 mb-4">Services</Text>
+            <Text className="text-[20px] font-bold text-black mb-4 leading-[150%]">Services</Text>
             <ScrollView 
               horizontal 
               showsHorizontalScrollIndicator={false} 
               contentContainerStyle={{ paddingRight: 16 }}
             >
-              {(building.services || ['Reception Services', 'Security Services', 'Cleaning Services']).map((service, index) => (
-                <ServiceCard 
-                  key={index}
-                  image={`https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop`}
-                  title={service} 
-                />
-              ))}
+              <ServiceCard 
+                image="https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop" 
+                title="Reception Services" 
+              />
+              <ServiceCard 
+                image="https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop" 
+                title="Security Services" 
+              />
+              <ServiceCard 
+                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop" 
+                title="Cleaning Services" 
+              />
+              <ServiceCard 
+                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop" 
+                title="IT Support" 
+              />
             </ScrollView>
           </View>
 
@@ -226,11 +220,11 @@ export default function OfficeSpaceDetailsNew() {
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <View>
-          <Text className="text-xl font-bold text-gray-900">SAR {building.pricePerMonth ? building.pricePerMonth : building.pricePerDay * 30}</Text>
-          <Text className="text-xs text-gray-500 mt-1">Monthly Payment</Text>
+          <Text className="text-[20px] font-bold text-black leading-[150%]">SAR {building.pricePerMonth || (building.pricePerDay * 30)}</Text>
+          <Text className="text-xs text-[#444748] mt-1">Monthly Payment</Text>
         </View>
         <TouchableOpacity 
-          onPress={handleInquiries}
+          onPress={() => router.push('/checkout-booking')}
           className="bg-black px-8 py-4 rounded-xl"
         >
           <Text className="text-white font-bold">Request Inquiries</Text>
@@ -243,7 +237,7 @@ export default function OfficeSpaceDetailsNew() {
 // Subcomponents
 function FacilityPill({ icon, label }: { icon: React.ReactNode, label: string }) {
   return (
-    <View className="flex-row items-center bg-white px-4 py-2.5 rounded-full shadow-sm border border-gray-50">
+    <View className="flex-row items-center bg-white px-4 py-2.5 rounded-full border border-gray-50">
       {icon}
       <Text className="ml-2 text-sm text-gray-700 font-medium">{label}</Text>
     </View>

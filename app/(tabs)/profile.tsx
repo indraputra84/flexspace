@@ -47,31 +47,45 @@ export default function ProfileScreen() {
       >
         {/* Black Header with User Info */}
         <View 
-          className="bg-black px-5 flex-row items-center w-full"
+          className="px-5 w-full relative overflow-hidden"
           style={{ 
-            height: 265,
+            height: 285,
             borderBottomLeftRadius: 16, 
             borderBottomRightRadius: 16,
             paddingTop: insets.top,
+            backgroundColor: "rgba(0,0,0,0.9)",
           }}
         >
-          <View className="w-16 h-16 rounded-full border border-gray-800 overflow-hidden mr-4">
-            <Image
-              source={require('../../assets/images/img-home-1.png')}
-              className="w-full h-full"
-              contentFit="cover"
-            />
-          </View>
-          <View>
-            <Text className="text-[#B5950B] text-[9px] font-bold uppercase tracking-widest mb-1">
-              PROFILE USER
-            </Text>
-            <Text className="text-white text-lg font-normal mb-1">
-              {user?.name || 'Guest User'}
-            </Text>
-            <View className="flex-row items-center">
-              <MapPin size={12} color="#9ca3af" />
-              <Text className="text-gray-400 text-[11px] ml-1">{user?.location || 'Not set'}</Text>
+          <Image
+            source={require("../../assets/images/img-vector-black1.png")}
+            style={{
+              position: "absolute",
+              top: 50,
+              right: 10,
+              width: "100%",
+              height: "100%",
+            }}
+            contentFit="cover"
+          />
+          <View className="relative z-10 flex-row items-center w-full h-full">
+            <View className="w-16 h-16 rounded-full border border-gray-800 overflow-hidden mr-4">
+              <Image
+                source={require('../../assets/images/img-home-1.png')}
+                style={{ width: "100%", height: "100%" }}
+                contentFit="cover"
+              />
+            </View>
+            <View>
+              <Text className="text-[#B5950B] text-[9px] font-bold uppercase tracking-widest mb-1">
+                PROFILE USER
+              </Text>
+              <Text className="text-white text-lg font-normal mb-1">
+                {user?.name || 'Guest User'}
+              </Text>
+              <View className="flex-row items-center">
+                <MapPin size={12} color="#9ca3af" />
+                <Text className="text-gray-400 text-[11px] ml-1">{user?.location || 'Not set'}</Text>
+              </View>
             </View>
           </View>
         </View>

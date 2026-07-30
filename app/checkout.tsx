@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, ScrollView, Pressable, TextInput } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, MapPin, CreditCard } from 'lucide-react-native';
+import { ChevronLeft, MapPin, CreditCard, Calendar } from 'lucide-react-native';
 import { Image } from 'expo-image';
 import { useRoomStore } from '@/store/roomStore';
 import { useBuildingStore } from '@/store/buildingStore';
@@ -37,7 +37,16 @@ export default function CheckoutScreen() {
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [fullName, setFullName] = useState('');
   const [phoneNumber, setPhoneNumber] = useState('');
+  const [expiryDate, setExpiryDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleExpiryDateChange = (text: string) => {
+    let formatted = text.replace(/[^0-9]/g, '');
+    if (formatted.length >= 2) {
+      formatted = formatted.substring(0, 2) + '/' + formatted.substring(2, 4);
+    }
+    setExpiryDate(formatted);
+  };
 
   const type = params.type as string;
   const dateStr = params.date as string || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
@@ -106,9 +115,10 @@ export default function CheckoutScreen() {
         type: 'booking'
       });
       router.push('/booking-confirmed' as never);
-    } catch (err) {
-      console.error("Booking error:", err);
-      alert("Failed to complete booking. Please try again.");
+    } catch (err: any) {
+      console.error("Booking error:", err.response?.data || err.message);
+      const errorMessage = err.response?.data?.error || "Failed to complete booking. Please try again.";
+      alert(errorMessage);
     } finally {
       setIsSubmitting(false);
     }
@@ -297,17 +307,28 @@ export default function CheckoutScreen() {
                   placeholderTextColor="#d1d5db"
                   keyboardType="number-pad"
                 />
-                <CreditCard color="#9ca3af" size={18} className="absolute right-4" />
+                <View style={{ position: 'absolute', right: 16 }}>
+                  <CreditCard color="#000" size={20} />
+                </View>
               </View>
 
               <View className="flex-row gap-3">
                 <View className="flex-1">
                   <Text className="text-gray-600 text-[11px] mb-1.5">Expiry Date</Text>
-                  <TextInput 
-                    className="bg-[#F8F9FA] px-4 py-3.5 rounded-xl text-sm text-[#151C27]"
-                    placeholder="Enter here"
-                    placeholderTextColor="#d1d5db"
-                  />
+                  <View className="relative justify-center">
+                    <TextInput 
+                      className="bg-[#F8F9FA] pl-4 pr-10 py-3.5 rounded-xl text-sm text-[#151C27]"
+                      placeholder="MM/YY"
+                      placeholderTextColor="#d1d5db"
+                      keyboardType="number-pad"
+                      maxLength={5}
+                      value={expiryDate}
+                      onChangeText={handleExpiryDateChange}
+                    />
+                    <View style={{ position: 'absolute', right: 16 }}>
+                      <Calendar color="#000" size={18} />
+                    </View>
+                  </View>
                 </View>
                 <View className="flex-1">
                   <Text className="text-gray-600 text-[11px] mb-1.5">CVV</Text>

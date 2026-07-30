@@ -41,13 +41,12 @@ export function MeetingRoomCard({
       <View className="relative w-full h-[200px]">
         <Image
           source={{ uri: image }}
-          className="w-full h-full"
           style={{ width: '100%', height: '100%' }}
           resizeMode="cover"
         />
         {available && (
-          <View className="absolute top-4 left-4 bg-white px-3 py-1.5 rounded-md flex-row items-center shadow-sm">
-            <View className="w-1.5 h-1.5 rounded-full bg-black mr-1.5" />
+          <View className="absolute bottom-4 left-4 bg-white px-3 py-1.5 rounded-md flex-row items-center shadow-sm">
+            <View className="w-1.5 h-1.5 rounded-full bg-[#A7C080] mr-1.5" />
             <Text className="text-[10px] font-bold text-black uppercase tracking-wider">
               AVAILABLE
             </Text>

@@ -71,7 +71,6 @@ export default function VerifyScreen() {
 
             {/* Logo */}
             <View className="bg-black w-20 h-20 rounded-[20px] flex-col items-center justify-center relative mb-10 shadow-sm">
-              {/* 3 dots in triangle */}
               <View className="flex-row items-center justify-center gap-1.5 absolute top-[45%]">
                 <View className="w-3.5 h-3.5 bg-white rounded-full" />
                 <View className="w-3.5 h-3.5 bg-white rounded-full" />
@@ -115,13 +114,11 @@ export default function VerifyScreen() {
               ))}
             </View>
 
-            {/* Resend Code */}
             <Text className="text-[#444748] text-sm mb-10 text-center">
               Didn't receive the code?{" "}
               <Text className="text-black font-bold underline">Resend</Text>
             </Text>
 
-            {/* Verify Button */}
             <TouchableOpacity
               onPress={handleVerify}
               disabled={isLoading}
@@ -134,7 +131,6 @@ export default function VerifyScreen() {
 
           </View>
 
-          {/* Footer Area */}
           <View className="w-full items-center mt-auto">
             <View className="w-full h-[1px] bg-[#F1F3F5] mb-6" />
             <View className="flex-row items-center justify-center">
