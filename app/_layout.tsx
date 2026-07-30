@@ -13,16 +13,6 @@ import * as SplashScreen from "expo-splash-screen";
 import "react-native-reanimated";
 import "../global.css";
 
-// Set Inter as default font for ALL Text & TextInput components
-const textStyle = { fontFamily: "Inter_400Regular" };
-// @ts-ignore
-Text.defaultProps = Text.defaultProps || {};
-// @ts-ignore
-Text.defaultProps.style = textStyle;
-// @ts-ignore
-TextInput.defaultProps = TextInput.defaultProps || {};
-// @ts-ignore
-TextInput.defaultProps.style = textStyle;
 
 SplashScreen.preventAutoHideAsync();
 

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, TextInput, Platform, ActivityIndicator } from 'react-native';
 import { Search } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { FullDayPassCard, OfficeSpaceCard, MeetingRoomCard } from '@/components/cards';
+import { useBuildingStore } from '@/store/buildingStore';
+import { useRoomStore } from '@/store/roomStore';
 
 type FilterType = 'MEETING ROOM' | 'FULL DAY' | 'OFFICE';
 
@@ -12,15 +14,51 @@ const headerTitles: Record<FilterType, string> = {
   'OFFICE': 'Explore Office Space',
 };
 
-const sectionTitles: Record<FilterType, { title: string; subtitle: string }> = {
-  'MEETING ROOM': { title: 'Meeting Rooms', subtitle: '18 meeting rooms available in your area' },
-  'FULL DAY': { title: 'One Full Day Pass', subtitle: '42 exclusive offices available in your area' },
-  'OFFICE': { title: 'Office Spaces', subtitle: '25 private offices available in your area' },
+const sectionTitles: Record<FilterType, { title: string }> = {
+  'MEETING ROOM': { title: 'Meeting Rooms' },
+  'FULL DAY': { title: 'One Full Day Pass' },
+  'OFFICE': { title: 'Office Spaces' },
 };
 
 export default function ExploreScreen() {
   const router = useRouter();
   const [activeFilter, setActiveFilter] = useState<FilterType>('FULL DAY');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [tabLoading, setTabLoading] = useState(false);
+
+  const handleFilterChange = (filter: FilterType) => {
+    if (filter === activeFilter) return;
+    setActiveFilter(filter);
+    setTabLoading(true);
+    setTimeout(() => {
+      setTabLoading(false);
+    }, 400);
+  };
+
+  const { buildings, fetchBuildings, isLoading: isLoadingBuildings } = useBuildingStore();
+  const { rooms, fetchRooms, isLoading: isLoadingRooms } = useRoomStore();
+
+  useEffect(() => {
+    fetchBuildings();
+    fetchRooms();
+  }, []);
+
+  const filteredBuildings = buildings.filter(b => {
+    const matchesSearch = b.name.toLowerCase().includes(searchQuery.toLowerCase());
+    if (activeFilter === 'FULL DAY') {
+      return matchesSearch && (!b.category || b.category.includes('Full Day Pass'));
+    }
+    if (activeFilter === 'OFFICE') {
+      return matchesSearch && (b.category && b.category.includes('Office Spaces'));
+    }
+    return matchesSearch;
+  });
+
+  const filteredRooms = rooms.filter(r => {
+    return r.name.toLowerCase().includes(searchQuery.toLowerCase());
+  });
+
+  const isLoading = isLoadingBuildings || isLoadingRooms || tabLoading;
 
   return (
     <View className="flex-1 bg-[#FAFAFA]">
@@ -41,7 +79,9 @@ export default function ExploreScreen() {
               placeholder="Search here" 
               placeholderTextColor="#9CA3AF" 
               className="flex-1 text-[#151C27] text-sm outline-none" 
-              style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}} 
+              style={Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}}
+              value={searchQuery}
+              onChangeText={setSearchQuery}
             />
           </View>
           
@@ -49,7 +89,7 @@ export default function ExploreScreen() {
             {(['MEETING ROOM', 'FULL DAY', 'OFFICE'] as FilterType[]).map((filter) => (
               <TouchableOpacity 
                 key={filter}
-                onPress={() => setActiveFilter(filter)}
+                onPress={() => handleFilterChange(filter)}
                 className={`px-3 py-2.5 rounded-lg flex-1 mx-1 items-center justify-center ${activeFilter === filter ? 'bg-black shadow-sm' : 'bg-[#FAFAFA]'}`}
               >
                 <Text className={`text-[10px] font-bold tracking-wider ${activeFilter === filter ? 'text-white' : 'text-gray-500'}`}>
@@ -67,90 +107,61 @@ export default function ExploreScreen() {
         {/* Section Title */}
         <View className="px-6 mt-8 mb-5">
           <Text className="text-[20px] font-bold text-gray-900 mb-1.5">{sectionTitles[activeFilter].title}</Text>
-          <Text className="text-[13px] text-gray-500">{sectionTitles[activeFilter].subtitle}</Text>
+          <Text className="text-[13px] text-gray-500">
+            {activeFilter === 'MEETING ROOM' ? `${filteredRooms.length} meeting rooms available in your area` : 
+             activeFilter === 'FULL DAY' ? `${filteredBuildings.length} exclusive offices available in your area` : 
+             `${filteredBuildings.length} private offices available in your area`}
+          </Text>
         </View>
 
         {/* Cards by Filter */}
         <View className="px-5" style={{ gap: 20 }}>
 
-          {activeFilter === 'FULL DAY' && (
+          {isLoading ? (
+            <View className="py-10 items-center justify-center">
+              <ActivityIndicator size="large" color="#000" />
+            </View>
+          ) : (
             <>
-              <FullDayPassCard 
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
-                title="Private Office A01"
-                capacity="6 people"
-                price="450"
-                onPress={() => router.push('/details')}
-              />
-              <FullDayPassCard 
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
-                title="Private Office A02"
-                capacity="8 people"
-                price="450"
-                onPress={() => router.push('/details')}
-              />
-              <FullDayPassCard 
-                image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
-                title="Private Office B01"
-                capacity="6 people"
-                price="450"
-                onPress={() => router.push('/details')}
-              />
-            </>
-          )}
+              {activeFilter === 'FULL DAY' && filteredBuildings.length > 0 && filteredBuildings.map((building) => (
+                <FullDayPassCard 
+                  key={building.id}
+                  image={building.images && building.images.length > 0 ? building.images[0] : "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"}
+                  title={building.name}
+                  capacity={building.capacity || "N/A"}
+                  price={(building.pricePerDay || 0).toLocaleString()}
+                  onPress={() => router.push(`/details?id=${building.id}` as never)}
+                />
+              ))}
 
-          {activeFilter === 'OFFICE' && (
-            <>
-              <OfficeSpaceCard 
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
-                title="Private Office A01"
-                price="4,500"
-                onPress={() => router.push('/office-space-details-new')}
-              />
-              <OfficeSpaceCard 
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
-                title="Private Office B02"
-                capacity="8 people"
-                price="5,200"
-                onPress={() => router.push('/office-space-details-new')}
-              />
-              <OfficeSpaceCard 
-                image="https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop"
-                title="Executive Suite C01"
-                capacity="12 people"
-                amenities={['Fiber Wi-Fi', 'Meeting Room', 'Pantry']}
-                price="7,800"
-                onPress={() => router.push('/office-space-details-new')}
-              />
-            </>
-          )}
+              {activeFilter === 'OFFICE' && filteredBuildings.length > 0 && filteredBuildings.map((building) => (
+                <OfficeSpaceCard 
+                  key={building.id}
+                  image={building.images && building.images.length > 0 ? building.images[0] : "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"}
+                  title={building.name}
+                  capacity={building.capacity || "N/A"}
+                  price={(building.pricePerMonth || (building.pricePerDay * 30) || 0).toLocaleString()}
+                  onPress={() => router.push(`/office-space-details-new?id=${building.id}` as never)}
+                />
+              ))}
 
-          {activeFilter === 'MEETING ROOM' && (
-            <>
-              <MeetingRoomCard 
-                image="https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"
-                title="Meeting Room 3"
-                price="200"
-                onPress={() => router.push('/meeting-room-details' as never)}
-              />
-              <MeetingRoomCard 
-                image="https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop"
-                title="Meeting Room 5"
-                size="35 m²"
-                capacity="12 people"
-                price="280"
-                onPress={() => router.push('/meeting-room-details' as never)}
-              />
-              <MeetingRoomCard 
-                image="https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop"
-                title="Boardroom A"
-                size="50 m²"
-                operatingHours="07:00–22:00"
-                capacity="20 people"
-                facilities={['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference', 'Sound System']}
-                price="350"
-                onPress={() => router.push('/meeting-room-details' as never)}
-              />
+              {activeFilter === 'MEETING ROOM' && filteredRooms.length > 0 && filteredRooms.map((room) => (
+                <MeetingRoomCard 
+                  key={room.id}
+                  image={room.images && room.images.length > 0 ? room.images[0] : "https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop"}
+                  title={room.name}
+                  size={room.capacity ? `${room.capacity * 2} m²` : "N/A"}
+                  capacity={`${room.capacity || 0} people`}
+                  price={(room.pricePerDay || 0).toLocaleString()}
+                  onPress={() => router.push(`/specific-room-details?id=${room.id}` as never)}
+                />
+              ))}
+
+              {((activeFilter === 'FULL DAY' || activeFilter === 'OFFICE') && filteredBuildings.length === 0) || (activeFilter === 'MEETING ROOM' && filteredRooms.length === 0) ? (
+                <View className="py-10 items-center justify-center">
+                  <Text className="text-gray-400 text-sm font-medium">No results found.</Text>
+                </View>
+              ) : null}
             </>
           )}
 

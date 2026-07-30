@@ -1,30 +1,59 @@
 import { ChevronDown, Clock, MapPin, QrCode } from 'lucide-react-native';
-import React, { useState } from 'react';
-import { Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Image, ScrollView, Text, TouchableOpacity, View, ActivityIndicator, RefreshControl } from 'react-native';
+import { useAuthStore } from '@/store/authStore';
+import { useTransactionStore } from '@/store/transactionStore';
 
 const filterTabs = ['All', 'Active', 'Past', 'Cancelled'];
 
-const bookingsData = [
-  // Past
-  { id: '1', status: 'past', roomName: 'Private Office A01', bookingId: '#ROOM122RTY', date: 'Oct 24, 2023', time: '09:00 - 11:00', image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop' },
-  { id: '2', status: 'past', roomName: 'Dedicated Desk 4B', bookingId: '#DESK404GHJ', date: 'Oct 25, 2023', time: '10:00 - 18:00', image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop' },
-  { id: '3', status: 'past', roomName: 'Meeting Room 05', bookingId: '#MEET050KLP', date: 'Oct 26, 2023', time: '13:00 - 15:00', image: 'https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop' },
-  // Active
-  { id: '4', status: 'active', roomName: 'Conference Hall B', bookingId: '#CONF999XYZ', date: 'Nov 01, 2023', time: '10:00 - 18:00', image: 'https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop' },
-  { id: '5', status: 'active', roomName: 'Private Suite 7C', bookingId: '#SUIT777BNM', date: 'Nov 03, 2023', time: '08:00 - 12:00', image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop' },
-  { id: '6', status: 'active', roomName: 'Event Space Main', bookingId: '#EVNT111QWE', date: 'Nov 10, 2023', time: '09:00 - 21:00', image: 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop' },
-  // Cancelled
-  { id: '7', status: 'cancelled', roomName: 'Meeting Room 123', bookingId: '#MEET555ABC', date: 'Oct 12, 2023', time: '14:00 - 16:00', image: 'https://images.unsplash.com/photo-1524758631624-e2822e304c36?q=80&w=2070&auto=format&fit=crop' },
-  { id: '8', status: 'cancelled', roomName: 'Hot Desk Area 1', bookingId: '#HOTD222ZXC', date: 'Sep 20, 2023', time: '09:00 - 17:00', image: 'https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?q=80&w=2070&auto=format&fit=crop' },
-  { id: '9', status: 'cancelled', roomName: 'Podcast Studio A', bookingId: '#PODS888VBN', date: 'Aug 05, 2023', time: '15:00 - 18:00', image: 'https://images.unsplash.com/photo-1556761175-4b46a572b786?q=80&w=1974&auto=format&fit=crop' },
-];
-
 export default function BookingsScreen() {
-  const [activeTab, setActiveTab] = useState('All');
+  const { user } = useAuthStore();
+  const { transactions, fetchUserTransactions, isLoading } = useTransactionStore();
 
-  const filteredBookings = bookingsData.filter(booking => {
-    if (activeTab === 'All') return true;
-    return booking.status.toLowerCase() === activeTab.toLowerCase();
+  const [activeTab, setActiveTab] = useState('All');
+  const [refreshing, setRefreshing] = useState(false);
+  const [activeCategory, setActiveCategory] = useState('All Units');
+  const [showCategoryMenu, setShowCategoryMenu] = useState(false);
+  const categoryOptions = ['All Units', 'Meeting Rooms', 'Office Spaces', 'Full-Day Pass'];
+
+  const loadTransactions = useCallback(async () => {
+    if (user?.id) {
+      await fetchUserTransactions(user.id);
+    }
+  }, [user, fetchUserTransactions]);
+
+  useEffect(() => {
+    loadTransactions();
+  }, [loadTransactions]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadTransactions();
+    setRefreshing(false);
+  }, [loadTransactions]);
+
+  const filteredBookings = transactions.filter(booking => {
+    // Tab Filter
+    if (activeTab !== 'All' && booking.status.toLowerCase() !== activeTab.toLowerCase()) {
+      return false;
+    }
+    
+    // Category Filter
+    if (activeCategory !== 'All Units') {
+      const isRoom = !!booking.roomId;
+      
+      if (activeCategory === 'Meeting Rooms') {
+        if (!isRoom) return false;
+      } else if (activeCategory === 'Office Spaces') {
+        if (isRoom) return false;
+        if (booking.building?.category === 'Full-Day Pass') return false;
+      } else if (activeCategory === 'Full-Day Pass') {
+        if (isRoom) return false;
+        if (booking.building?.category !== 'Full-Day Pass') return false;
+      }
+    }
+    
+    return true;
   });
 
   return (
@@ -53,37 +82,116 @@ export default function BookingsScreen() {
         ))}
       </View>
 
-      <ScrollView className="flex-1" showsVerticalScrollIndicator={false} contentContainerStyle={{ padding: 16, paddingBottom: 100 }}>
+      <ScrollView 
+        className="flex-1" 
+        showsVerticalScrollIndicator={false} 
+        contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#000" />
+        }
+      >
 
         {/* Title and Filter */}
-        <View className="flex-row items-center justify-between mb-6">
+        <View className="flex-row items-center justify-between mb-6 z-50">
           <Text className="text-xl font-bold text-gray-900">{activeTab === 'All' ? 'All' : activeTab} Bookings</Text>
-          <TouchableOpacity className="flex-row items-center bg-white px-3 py-1.5 rounded-lg border border-gray-200">
-            <Text className="text-gray-700 text-sm font-medium mr-2">All Units</Text>
-            <ChevronDown size={16} color="#374151" />
-          </TouchableOpacity>
+          <View className="relative">
+            <TouchableOpacity 
+              onPress={() => setShowCategoryMenu(!showCategoryMenu)}
+              className="flex-row items-center bg-white px-3 py-1.5 rounded-lg border border-gray-200"
+            >
+              <Text className="text-gray-700 text-sm font-medium mr-2">{activeCategory}</Text>
+              <ChevronDown size={16} color="#374151" />
+            </TouchableOpacity>
+            
+            {showCategoryMenu && (
+              <View className="absolute top-10 right-0 bg-white shadow-md rounded-xl border border-gray-100 overflow-hidden w-40 z-50">
+                {categoryOptions.map(option => (
+                  <TouchableOpacity 
+                    key={option}
+                    onPress={() => {
+                      setActiveCategory(option);
+                      setShowCategoryMenu(false);
+                    }}
+                    className={`px-4 py-3 border-b border-gray-50 ${activeCategory === option ? 'bg-gray-50' : ''}`}
+                  >
+                    <Text className={`text-sm ${activeCategory === option ? 'font-bold text-black' : 'text-gray-600'}`}>{option}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            )}
+          </View>
         </View>
 
+        {/* Loading State */}
+        {isLoading && (
+          <View className="py-10 items-center justify-center">
+            <ActivityIndicator size="large" color="#000" />
+          </View>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && filteredBookings.length === 0 && (
+          <View className="py-10 items-center justify-center">
+            <Text className="text-gray-400 text-sm font-medium">No bookings found.</Text>
+          </View>
+        )}
+
         {/* Cards */}
-        {filteredBookings.map((booking) => (
-          <BookingCard key={booking.id} {...booking} />
-        ))}
+        {!isLoading && filteredBookings.map((booking) => {
+          const isRoom = !!booking.roomId;
+          const name = isRoom ? booking.room?.name : booking.building?.name;
+          const location = isRoom ? (booking.room?.building?.location || 'FlexSpace Riyadh North') : (booking.building?.location || 'FlexSpace Riyadh North');
+          const image = isRoom ? booking.room?.images?.[0] : booking.building?.images?.[0];
+          
+          const startDate = new Date(booking.startDate);
+          const endDate = new Date(booking.endDate);
+          let dateStr = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          let timeStr = `${startDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })} - ${endDate.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+
+          if (booking.type === 'inquiry') {
+            const endStr = endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            dateStr = dateStr === endStr ? dateStr : `${dateStr} - ${endStr}`;
+            timeStr = '';
+          }
+
+          return (
+            <BookingCard 
+              key={booking.id} 
+              rawId={booking.id}
+              status={booking.status}
+              type={booking.type}
+              roomName={name}
+              location={location}
+              bookingId={`#${booking.id.substring(0,8).toUpperCase()}`}
+              date={dateStr}
+              time={isRoom ? timeStr : 'Full Day'}
+              image={image || 'https://images.unsplash.com/photo-1497366216548-37526070297c?q=80&w=2069&auto=format&fit=crop'}
+            />
+          );
+        })}
 
       </ScrollView>
     </View>
   );
 }
 
+import { useRouter } from 'expo-router';
+
 // Subcomponents
-function BookingCard({ status, roomName, bookingId, date, time, image, paymentValidUntil }: any) {
+function BookingCard({ rawId, status, type, roomName, location, bookingId, date, time, image, paymentValidUntil }: any) {
+  const router = useRouter();
   const isUnpaid = status === 'unpaid' || !!paymentValidUntil;
   const isActive = status === 'active';
-  const isCancelled = status === 'cancelled';
-
+  const isCancelled = status === 'cancelled' || status === 'canceled';
+  const isInquiry = type === 'inquiry';
   const isPast = status === 'past';
 
   return (
-    <View className="bg-white rounded-[24px] p-4 mb-4 overflow-hidden border border-gray-50">
+    <TouchableOpacity 
+      activeOpacity={0.9} 
+      onPress={() => router.push(`/booking/${rawId}` as never)}
+      className="bg-white rounded-[24px] p-4 mb-4 overflow-hidden border border-gray-50"
+    >
 
       {/* Top Section */}
       <View className="flex-row mb-4">
@@ -107,14 +215,14 @@ function BookingCard({ status, roomName, bookingId, date, time, image, paymentVa
               isCancelled || isPast ? 'text-gray-400' :
                 'text-red-500'
               }`}>
-              {isActive ? 'ACTIVE BOOKING' : isCancelled || isPast ? 'INACTIVE BOOKING' : 'UNPAID BOOKING'}
+              {isInquiry ? 'INQUIRY SENT' : isActive ? 'ACTIVE BOOKING' : isCancelled || isPast ? 'INACTIVE BOOKING' : 'UNPAID BOOKING'}
             </Text>
           </View>
 
-          <Text className="text-base font-bold text-gray-900 mb-1">{roomName}</Text>
+          <Text className="text-base font-bold text-gray-900 mb-1">{roomName || 'Unknown Unit'}</Text>
           <View className="flex-row items-center">
             <MapPin size={12} color="#9CA3AF" />
-            <Text className="text-gray-400 ml-1 text-xs">FlexSpace Riyadh North, Floor 3</Text>
+            <Text className="text-gray-400 ml-1 text-xs">{location}</Text>
           </View>
         </View>
       </View>
@@ -129,7 +237,7 @@ function BookingCard({ status, roomName, bookingId, date, time, image, paymentVa
           <Text className="font-bold text-gray-900 mb-3">{bookingId}</Text>
 
           <Text className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">Date & Time</Text>
-          <Text className="font-bold text-gray-900">{date} | {time}</Text>
+          <Text className="font-bold text-gray-900">{time ? `${date} | ${time}` : date}</Text>
         </View>
 
         {/* Action Button */}
@@ -141,6 +249,7 @@ function BookingCard({ status, roomName, bookingId, date, time, image, paymentVa
           <TouchableOpacity
             className={`w-[72px] h-[72px] rounded-2xl items-center justify-center ${isActive ? 'bg-black' : 'bg-gray-200'}`}
             disabled={!isActive}
+            onPress={() => router.push(`/booking/${rawId}` as never)}
           >
             <QrCode size={28} color={isActive ? "#fff" : "#fff"} strokeWidth={1.5} />
             <Text className={`font-bold text-[10px] mt-1 text-white`}>Show QR</Text>
@@ -159,6 +268,6 @@ function BookingCard({ status, roomName, bookingId, date, time, image, paymentVa
         </View>
       )}
 
-    </View>
+    </TouchableOpacity>
   );
 }

@@ -6,9 +6,11 @@ export const flexspaceSchema = pgSchema('flexspace');
 
 export const users = flexspaceSchema.table('users', {
   id: uuid('id').defaultRandom().primaryKey(),
-  name: varchar('name', { length: 255 }).notNull(),
+  name: varchar('name', { length: 255 }), // Made nullable
   phoneNumber: varchar('phone_number', { length: 50 }).notNull().unique(),
   email: varchar('email', { length: 255 }).unique(),
+  preferredLanguage: varchar('preferred_language', { length: 50 }).default('English'),
+  location: varchar('location', { length: 255 }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -20,7 +22,14 @@ export const buildings = flexspaceSchema.table('buildings', {
   description: text('description'),
   category: varchar('category', { length: 100 }),
   pricePerDay: integer('price_per_day').notNull(),
+  pricePerMonth: integer('price_per_month'),
+  contractPeriod: varchar('contract_period', { length: 50 }),
   images: text('images').array(),
+  size: varchar('size', { length: 50 }),
+  capacity: varchar('capacity', { length: 50 }),
+  operatingHours: varchar('operating_hours', { length: 100 }),
+  facilities: text('facilities').array(),
+  services: text('services').array(),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
@@ -51,7 +60,12 @@ export const transactions = flexspaceSchema.table('transactions', {
   startDate: timestamp('start_date').notNull(),
   endDate: timestamp('end_date').notNull(),
   totalPrice: integer('total_price').notNull(),
-  status: varchar('status', { length: 50 }).notNull().default('pending'), // pending, confirmed, cancelled
+  status: varchar('status', { length: 50 }).notNull().default('active'), // active, past, canceled
+  type: varchar('type', { length: 50 }).notNull().default('booking'), // booking, inquiry
+  companyName: varchar('company_name', { length: 255 }),
+  employeeCount: varchar('employee_count', { length: 50 }),
+  requestType: varchar('request_type', { length: 255 }),
+  additionalNotes: text('additional_notes'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });
