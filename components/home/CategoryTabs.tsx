@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { Briefcase, Monitor, Presentation } from 'lucide-react-native';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
@@ -13,12 +14,21 @@ interface CategoryTabsProps {
 }
 
 export function CategoryTabs({ selectedCategory, onSelectCategory }: CategoryTabsProps) {
+  const router = useRouter();
 
   return (
     <View className="mt-8 mb-6">
       <View className="flex-row items-center justify-between px-5 mb-4">
         <Text className="text-[#151C27] text-[20px] font-semibold">Browse by Category</Text>
-        <Pressable>
+        <Pressable 
+          onPress={() => {
+            let filter = 'FULL DAY';
+            if (selectedCategory === '1') filter = 'MEETING ROOM';
+            else if (selectedCategory === '2') filter = 'OFFICE';
+            
+            router.push({ pathname: '/(tabs)/explore', params: { filter } });
+          }}
+        >
           <Text className="text-gold font-semibold text-sm underline">View All</Text>
         </Pressable>
       </View>

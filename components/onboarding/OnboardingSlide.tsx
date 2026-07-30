@@ -1,5 +1,10 @@
 import React from "react";
-import { View, Text, TouchableOpacity, useWindowDimensions } from "react-native";
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  useWindowDimensions,
+} from "react-native";
 import { Image } from "expo-image";
 import { ChevronLeft, ChevronRight } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -27,16 +32,12 @@ export function OnboardingSlide({
   const { width, height } = useWindowDimensions();
 
   return (
-    <View style={{ width, height }} className="bg-black relative">
-      {/* Background Image */}
-      <View className="absolute inset-0 w-full h-full">
-        <Image
-          source={image}
-          className="w-full h-full"
-          contentFit="cover"
-        />
-        {/* Optional overlay if needed for text readability, though in the design the card covers the bottom part */}
-      </View>
+    <View style={{ width, flex: 1 }} className="bg-black relative">
+      <Image
+        source={image}
+        style={{ width: '100%', height: '100%', position: 'absolute' }}
+        contentFit="cover"
+      />
 
       {/* Bottom Card */}
       <View
@@ -46,11 +47,11 @@ export function OnboardingSlide({
         <Text className="text-gold font-bold text-sm uppercase tracking-[4px] mb-3">
           {subHeader}
         </Text>
-        
+
         <Text className="text-black text-[32px] font-bold leading-[100%] mb-4 pr-4">
           {title}
         </Text>
-        
+
         <Text className="text-black text-base leading-[180%] mb-8 pr-2">
           {description}
         </Text>

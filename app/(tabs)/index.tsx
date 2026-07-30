@@ -10,11 +10,11 @@ import { ScrollView, View, Text, Pressable } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useBuildingStore } from '@/store/buildingStore';
 
-const Section = ({ title, children }: { title: string, children: React.ReactNode }) => (
+const Section = ({ title, onPressViewAll, children }: { title: string, onPressViewAll?: () => void, children: React.ReactNode }) => (
   <View className="mb-4">
     <View className="flex-row items-center justify-between px-5 mb-1">
       <Text className="text-[#151C27] text-[20px] font-semibold leading-[28px]">{title}</Text>
-      <Pressable onPress={() => {}}>
+      <Pressable onPress={onPressViewAll}>
         <Text className="text-gold font-semibold text-sm underline">View All</Text>
       </Pressable>
     </View>
@@ -112,7 +112,10 @@ export default function HomeScreen() {
       </ScrollView>
 
       <View className="">
-        <Section title="One Full Day Pass">
+        <Section 
+          title="One Full Day Pass"
+          onPressViewAll={() => router.push({ pathname: '/(tabs)/explore', params: { filter: 'FULL DAY' } })}
+        >
           {fullDayPassBuildings.slice(0, 1).map(building => (
             <FullDayPassCard
               key={building.id}
@@ -125,7 +128,10 @@ export default function HomeScreen() {
           ))}
         </Section>
         
-        <Section title="Booking Meeting Room">
+        <Section 
+          title="Booking Meeting Room"
+          onPressViewAll={() => router.push({ pathname: '/(tabs)/explore', params: { filter: 'MEETING ROOM' } })}
+        >
           {meetingRoomsBuildings.slice(0, 1).map(building => (
             <MeetingRoomCardGlobal
               key={building.id}
@@ -139,7 +145,10 @@ export default function HomeScreen() {
           ))}
         </Section>
 
-        <Section title="Private Office">
+        <Section 
+          title="Private Office"
+          onPressViewAll={() => router.push({ pathname: '/(tabs)/explore', params: { filter: 'OFFICE' } })}
+        >
           {officeSpacesBuildings.slice(0, 1).map(building => (
             <OfficeSpaceCard
               key={building.id}
