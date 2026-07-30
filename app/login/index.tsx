@@ -1,5 +1,5 @@
 import { Image } from "expo-image";
-import { useRouter } from "expo-router";
+import { useRouter, useLocalSearchParams } from "expo-router";
 import { ArrowRight, ChevronDown, User } from "lucide-react-native";
 import React from "react";
 import {
@@ -13,7 +13,6 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter, useLocalSearchParams } from "expo-router";
 import { useAuthStore } from "../../store/authStore";
 
 export default function LoginScreen() {
@@ -49,25 +48,25 @@ export default function LoginScreen() {
       className="flex-1 bg-black"
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }} bounces={false}>
-        <View style={{ height }} className="relative bg-black">
+        <View className="flex-1 relative bg-black justify-end">
           {/* Top Background Image */}
-          <View className="absolute inset-0 w-full h-[50%]">
+          <View className="absolute top-0 w-full h-[50%]">
             <Image
               source={require("../../assets/images/onboarding-3.jpg")} // Placeholder top image
-              className="w-full h-full"
+              style={{ width: "100%", height: "100%" }}
               contentFit="cover"
             />
             {/* Dark Overlay */}
-            <View className="absolute inset-0 bg-black/60" />
+            <View className="absolute inset-0" style={{ backgroundColor: 'rgba(0, 0, 0, 0.6)' }} />
           </View>
 
           {/* Bottom Card */}
           <View
-            className="absolute bottom-0 w-full bg-white rounded-t-3xl px-8 pt-10 flex-col items-center"
+            className="w-full bg-white rounded-t-3xl px-8 pt-12 flex-col items-center"
             style={{ paddingBottom: Math.max(insets.bottom + 20, 40), minHeight: height * 0.65 }}
           >
             {/* Logo (Overlapping) */}
-              <View className="bg-black w-20 h-20 rounded-[24px] flex-col items-center justify-center relative mb-6 -mt-10 shadow-sm">
+              <View className="absolute -top-10 bg-black w-20 h-20 rounded-[24px] flex-col items-center justify-center shadow-sm z-10">
                 {/* 3 dots in triangle */}
                 <View className="flex-row items-center justify-center gap-1.5 absolute top-[45%]">
                   <View className="w-3.5 h-3.5 bg-white rounded-full" />
@@ -77,10 +76,10 @@ export default function LoginScreen() {
               </View>
 
               {/* Title */}
-              <Text className="text-black text-2xl font-semibold mb-2">
+              <Text className="text-black text-2xl font-semibold mb-2 mt-4 text-center">
                 Welcome to <Text className="text-[#BFA100]">FlexSpace</Text>
               </Text>
-              <Text className="text-[#8E9398] text-sm mb-8" style={{ lineHeight: 21 }}>
+              <Text className="text-[#8E9398] text-sm mb-8 text-center" style={{ lineHeight: 21 }}>
                 Enter your phone number to continue
               </Text>
 
@@ -90,20 +89,22 @@ export default function LoginScreen() {
                 Phone Number<Text className="text-red-500">*</Text>
               </Text>
               
-              <View className="flex-row rounded-2xl overflow-hidden">
+              <View className="flex-row rounded-2xl overflow-hidden h-14 bg-[#F6F7F9]">
                 {/* Country Code */}
-                <TouchableOpacity className="bg-[#EAECEF] flex-row items-center px-4 py-4" activeOpacity={0.7}>
+                <TouchableOpacity className="bg-[#EAECEF] flex-row items-center px-4 h-full" activeOpacity={0.7}>
                   <Text className="text-sm mr-2">🇸🇦 +966</Text>
                   <ChevronDown size={20} color="#000" />
                 </TouchableOpacity>
 
                 {/* Input */}
-                <View className="flex-1 bg-[#F6F7F9] px-4 justify-center">
+                <View className="flex-1 px-4 justify-center h-full">
                   <TextInput
                     placeholder="Enter here"
                     placeholderTextColor="#A1A6AB"
-                    className="text-base text-black font-inter h-full py-0"
+                    className="text-base text-black font-inter flex-1 py-0"
                     keyboardType="phone-pad"
+                    value={phoneNumber}
+                    onChangeText={setPhoneNumber}
                   />
                 </View>
               </View>
@@ -111,11 +112,14 @@ export default function LoginScreen() {
 
             {/* Send OTP Button */}
             <TouchableOpacity
-              onPress={() => router.push("/verify" as any)}
+              onPress={handleSendOTP}
+              disabled={isLoading}
               className="w-full bg-black rounded-[14px] py-[14px] flex-row items-center justify-center mb-8"
               activeOpacity={0.8}
             >
-              <Text className="text-white text-base font-bold mr-2">Send OTP</Text>
+              <Text className="text-white text-base font-bold mr-2">
+                {isLoading ? "Sending..." : "Send OTP"}
+              </Text>
               <ArrowRight size={20} color="#fff" />
             </TouchableOpacity>
 

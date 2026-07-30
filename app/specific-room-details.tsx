@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, Image } from 'react-native';
+import { View, Text, ScrollView, Pressable, ActivityIndicator, Image, TouchableOpacity } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Calendar } from 'react-native-calendars';
@@ -15,7 +15,8 @@ import {
   SquarePen, 
   Snowflake, 
   Printer,
-  ChevronRight
+  ChevronRight,
+  Clock
 } from 'lucide-react-native';
 
 const FACILITIES = [
@@ -47,10 +48,16 @@ export default function SpecificRoomDetailsScreen() {
   const { id } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
   
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  
   const { currentRoom: room, fetchRoomById, isLoading } = useRoomStore();
   const { user } = useAuthStore();
 
   const handleCheckout = () => {
+    if (selectedHours.length === 0) {
+      alert("Please select at least one hour block to proceed.");
+      return;
+    }
     const checkoutUrl = `/checkout?type=room&date=${selectedDate}&hours=${selectedHours.join(',')}`;
     if (!user) {
       router.push({ pathname: '/login', params: { redirect: checkoutUrl } });
@@ -66,7 +73,7 @@ export default function SpecificRoomDetailsScreen() {
   }, [id]);
 
   const [selectedDate, setSelectedDate] = useState(new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0]);
-  const [selectedHours, setSelectedHours] = useState<string[]>(['1', '2']); // Multi-select state
+  const [selectedHours, setSelectedHours] = useState<string[]>([]); // Default empty
 
   const toggleHour = (id: string) => {
     setSelectedHours(prev => 
@@ -90,79 +97,100 @@ export default function SpecificRoomDetailsScreen() {
 
   const building = room.building || {};
 
+  const images = room.images && room.images.length > 0 
+    ? room.images 
+    : ['https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80'];
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-[#F5F5F5]" style={{ paddingTop: insets.top }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 120 }}>
         
         {/* Header Image */}
-        <View className="w-full h-72 relative">
-          <Image
-            source={{ uri: room.images && room.images.length > 0 ? room.images[0] : 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80' }}
-            className="w-full h-full rounded-b-[40px]"
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="cover"
-          />
-          <View 
-            className="absolute top-0 left-0 right-0 px-5" 
-            style={{ paddingTop: Math.max(insets.top, 16) + 16 }}
-          >
-            <Pressable 
+        <View className="px-4 pt-4">
+          <View className="relative w-full h-[280px] rounded-[28px] overflow-hidden">
+            <Image
+              source={{ uri: images[currentImageIndex] }}
+              style={{ width: '100%', height: '100%' }}
+              resizeMode="cover"
+            />
+            
+            {/* Back Button */}
+            <TouchableOpacity 
               onPress={() => router.back()}
-              className="w-10 h-10 bg-white rounded-full items-center justify-center shadow-sm active:bg-gray-100"
+              className="absolute top-4 left-4 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm"
             >
-              <ChevronLeft color="#374151" size={20} />
-            </Pressable>
+              <ChevronLeft color="#000" size={24} />
+            </TouchableOpacity>
+
+            {/* Carousel Arrows */}
+            <View className="absolute bottom-4 right-4 flex-row gap-2">
+              <TouchableOpacity onPress={prevImage} className="w-10 h-10 bg-white/40 rounded-full items-center justify-center backdrop-blur-md">
+                <ChevronLeft size={20} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={nextImage} className="w-10 h-10 bg-white/40 rounded-full items-center justify-center backdrop-blur-md">
+                <ChevronRight size={20} color="#fff" />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
+
 
         {/* Main Content */}
         <View className="px-5 pt-6">
           
           {/* Title Section */}
-          <View className="bg-gray-200 self-start px-3 py-1.5 rounded-full mb-3">
-            <Text className="text-[10px] font-bold text-gray-800 uppercase tracking-wider">{building.category || 'BOOK MEETING ROOM'}</Text>
+          <View className="bg-[#E5E5E5] self-start px-3 py-1.5 rounded-full mb-3">
+            <Text className="text-[11px] text-[#1A1A1A] tracking-widest uppercase">{building.category || 'BOOK MEETING ROOM'}</Text>
           </View>
           
-          <Text className="text-2xl font-bold text-[#151C27] mb-2">{room.name}</Text>
+          <Text className="text-[24px] font-bold text-black mb-2 leading-[32px]">{room.name}</Text>
           
-          <View className="flex-row items-center mb-6">
-            <MapPin color="#6b7280" size={14} />
-            <Text className="text-gray-500 text-xs ml-1.5">{building.location || 'Road Arabi , FlexSpace Riyadh Central Floor 2'}</Text>
+          <View className="flex-row items-center mb-7">
+            <MapPin color="#444748" size={14} />
+            <Text className="text-[#444748] text-sm ml-1.5">{building.location || 'Road Arabi, FlexSpace Riyadh Central Floor 2'}</Text>
           </View>
 
           {/* Stats Grid */}
           <View className="flex-row justify-between mb-8 gap-2">
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Users color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
               <Text className="text-[#151C27] font-bold text-sm mb-0.5">{room.capacity} People</Text>
-              <Text className="text-gray-400 text-[9px]">Capacity</Text>
+              <Text className="text-[#444748] text-xs">Capacity</Text>
             </View>
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Users color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
               <Text className="text-[#151C27] font-bold text-sm mb-0.5">{room.minBookHours || 1} Hours</Text>
-              <Text className="text-gray-400 text-[9px]">Minimum Book</Text>
+              <Text className="text-[#444748] text-xs">Minimum Book</Text>
             </View>
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Users color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
               <Text className="text-[#151C27] font-bold text-sm mb-0.5">{room.maxBookHours || 8} Hours</Text>
-              <Text className="text-gray-400 text-[9px]">Maximum Book</Text>
+              <Text className="text-[#444748] text-xs">Maximum Book</Text>
             </View>
           </View>
 
           {/* About Space */}
-          <Text className="text-lg font-bold text-[#151C27] mb-3">About This Space</Text>
-          <Text className="text-[#6b7280] text-xs leading-relaxed mb-8">
+          <Text className="text-[20px] font-bold text-[#151C27] mb-4">About This Space</Text>
+          <Text className="text-[#050505] text-[14px] leading-[24px] mb-8">
             {room.description || "Designed for high-stakes decision making and prestige presentations. The Executive Suite offers an unparalleled professional environment. Experience complete privacy with soundproof glass walls and breathtaking views of the city's financial heart."}
           </Text>
 
           {/* Facilities */}
-          <Text className="text-lg font-bold text-[#151C27] mb-4">Room Facilities</Text>
+          <Text className="text-[20px] font-bold text-[#151C27] mb-4">Room Facilities</Text>
           <View className="flex-row flex-wrap gap-2 mb-8">
             {(room.facilities || []).map((facility: string, idx: number) => {
               const facIcon = FACILITIES.find(f => f.label === facility) || FACILITIES[0];
@@ -176,7 +204,7 @@ export default function SpecificRoomDetailsScreen() {
           </View>
 
           {/* Available Room (Calendar & Slots) */}
-          <Text className="text-lg font-bold text-[#151C27] mb-4">Available Room</Text>
+          <Text className="text-[20px] font-bold text-[#151C27] mb-4">Available Room</Text>
           <View className="bg-white rounded-3xl p-5 shadow-sm shadow-black/5 mb-6">
             <Text className="text-base font-bold text-[#151C27] mb-4">Select Date</Text>
 

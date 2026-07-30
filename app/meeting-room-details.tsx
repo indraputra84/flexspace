@@ -1,47 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Pressable, ActivityIndicator, Image } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { Image } from 'expo-image';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ChevronLeft, MapPin, Users, Clock } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, MapPin, Clock } from 'lucide-react-native';
 import { useBuildingStore } from '@/store/buildingStore';
+import { MeetingRoomCard } from '@/components/cards/MeetingRoomCard';
 
-const TABS = ['All Room', '2-4 People', '4-6 People', '6-8 People', '10+ People'];
-
-const ROOMS = [
-  {
-    id: 1,
-    title: 'Meeting Room 3',
-    price: 'SAR 200',
-    size: '28 m²',
-    hours: '08:00-20:00',
-    capacity: '10 people',
-    facilities: ['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference']
-  },
-  {
-    id: 2,
-    title: 'Meeting Room 3', // Repeating the data exactly as shown in screenshot
-    price: 'SAR 200',
-    size: '28 m²',
-    hours: '08:00-20:00',
-    capacity: '10 people',
-    facilities: ['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference']
-  },
-  {
-    id: 3,
-    title: 'Meeting Room 3',
-    price: 'SAR 200',
-    size: '28 m²',
-    hours: '08:00-20:00',
-    capacity: '10 people',
-    facilities: ['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference']
-  }
-];
+const TABS = ['All Room', '4-6 People', '6-8 People', '10+ People'];
 
 export default function MeetingRoomDetailsScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams();
   const insets = useSafeAreaInsets();
+  
   const [activeTab, setActiveTab] = useState('All Room');
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   
   const { currentBuilding: building, fetchBuildingById, isLoading } = useBuildingStore();
 
@@ -53,7 +27,7 @@ export default function MeetingRoomDetailsScreen() {
 
   if (isLoading || !building) {
     return (
-      <View className="flex-1 items-center justify-center bg-[#F5F5F5]">
+      <View className="flex-1 items-center justify-center bg-[#FAFAFA]">
         <ActivityIndicator size="large" color="#000" />
       </View>
     );
@@ -63,85 +37,110 @@ export default function MeetingRoomDetailsScreen() {
   let filteredRooms = building.rooms || [];
   if (activeTab !== 'All Room') {
     filteredRooms = filteredRooms.filter(room => {
-      if (activeTab === '2-4 People') return room.capacity >= 2 && room.capacity <= 4;
-      if (activeTab === '4-6 People') return room.capacity > 4 && room.capacity <= 6;
+      if (activeTab === '4-6 People') return room.capacity >= 4 && room.capacity <= 6;
       if (activeTab === '6-8 People') return room.capacity > 6 && room.capacity <= 8;
       if (activeTab === '10+ People') return room.capacity >= 10;
       return true;
     });
   }
 
+  const images = building.images && building.images.length > 0 
+    ? building.images 
+    : ['https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80'];
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
+  };
+
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
+  };
+
   return (
-    <View className="flex-1 bg-[#F5F5F5]">
+    <View className="flex-1 bg-[#FAFAFA]" style={{ paddingTop: insets.top }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 40 }}>
         
-        {/* Header Image */}
-        <View className="w-full h-72 relative">
-          <Image
-            source={{ uri: building.images?.[0] || 'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80' }}
-            className="w-full h-full rounded-b-[40px]"
-            style={{ width: '100%', height: '100%' }}
-            resizeMode="cover"
-          />
-          <View 
-            className="absolute top-0 left-0 right-0 px-5" 
-            style={{ paddingTop: Math.max(insets.top, 16) + 16 }}
-          >
-            <Pressable 
+        {/* Top Image & Carousel Area */}
+        <View className="px-4 pt-4">
+          <View className="relative w-full h-[280px] rounded-[28px] overflow-hidden">
+            <Image
+              source={{ uri: images[currentImageIndex] }} 
+              style={{ width: '100%', height: '100%' }}
+              contentFit="cover"
+            />
+            
+            {/* Back Button */}
+            <TouchableOpacity
               onPress={() => router.back()}
-              className="w-10 h-10 bg-white rounded-full items-center justify-center shadow-sm active:bg-gray-100"
+              className="absolute top-4 left-4 w-12 h-12 bg-white rounded-full items-center justify-center shadow-sm"
             >
-              <ChevronLeft color="#374151" size={20} />
-            </Pressable>
+              <ChevronLeft size={24} color="#000" />
+            </TouchableOpacity>
+
+            {/* Carousel Arrows */}
+            <View className="absolute bottom-4 right-4 flex-row gap-2">
+              <TouchableOpacity onPress={prevImage} className="w-10 h-10 bg-white/40 rounded-full items-center justify-center backdrop-blur-md">
+                <ChevronLeft size={20} color="#fff" />
+              </TouchableOpacity>
+              <TouchableOpacity onPress={nextImage} className="w-10 h-10 bg-white/40 rounded-full items-center justify-center backdrop-blur-md">
+                <ChevronRight size={20} color="#fff" />
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
 
         {/* Content Container */}
         <View className="px-5 pt-6">
           
-          {/* Badge & Title */}
-          <View className="bg-gray-200 self-start px-3 py-1.5 rounded-full mb-3">
-            <Text className="text-[10px] font-bold text-gray-800">{building.category?.toUpperCase() || 'MEETING ROOM'}</Text>
+          {/* Badge */}
+          <View className="bg-[#E5E5E5] self-start px-3 py-1.5 rounded-full mb-3">
+            <Text className="text-[11px] text-[#1A1A1A] tracking-widest uppercase">
+              BOOK {building.category?.toUpperCase() || 'MEETING ROOM'}
+            </Text>
           </View>
-          <Text className="text-2xl font-bold text-[#151C27] mb-2">{building.name}</Text>
-          <View className="flex-row items-center mb-6">
-            <MapPin color="#6b7280" size={14} />
-            <Text className="text-gray-500 text-xs ml-1.5">{building.location}</Text>
+          
+          {/* Title */}
+          <Text className="text-[24px] font-bold text-black mb-2 leading-[32px]">{building.name}</Text>
+          
+          {/* Location */}
+          <View className="flex-row items-center mb-7">
+            <MapPin color="#444748" size={14} />
+            <Text className="text-[#444748] text-sm ml-1.5">{building.location || 'Road Arabi, FlexSpace Riyadh Central Floor 2'}</Text>
           </View>
 
           {/* Info Grid */}
           <View className="flex-row justify-between mb-8 gap-2">
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Clock color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
-              <Text className="text-[#151C27] font-bold text-xs mb-0.5">8 Hours</Text>
-              <Text className="text-gray-400 text-[9px]">Maximum Book</Text>
+              <Text className="text-[#151C27] font-bold text-sm mb-0.5">6 Hours</Text>
+              <Text className="text-[#444748] text-xs">Maximum Book</Text>
             </View>
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Clock color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
-              <Text className="text-[#151C27] font-bold text-xs mb-0.5">1 Hours</Text>
-              <Text className="text-gray-400 text-[9px]">Minimum Book</Text>
+              <Text className="text-[#151C27] font-bold text-sm mb-0.5">1 Hours</Text>
+              <Text className="text-[#444748] text-xs">Minimum Book</Text>
             </View>
-            <View className="bg-white flex-1 p-3 rounded-2xl items-start shadow-sm shadow-black/5">
-              <View className="bg-gray-100 p-2 rounded-lg mb-2">
-                <Clock color="#374151" size={16} />
+            <View className="bg-white flex-1 p-3 rounded-2xl items-start border border-[#F2F2F2] shadow-sm shadow-black/5">
+              <View className="bg-[#E5E5E5] p-2.5 rounded-xl mb-5">
+                <Clock color="#000" size={16} />
               </View>
-              <Text className="text-[#151C27] font-bold text-xs mb-0.5">{building.operatingHours || '08:00-20:00'}</Text>
-              <Text className="text-gray-400 text-[9px]">Operating Hours</Text>
+              <Text className="text-[#151C27] font-bold text-sm mb-0.5">{building.operatingHours || '08:00-20:00'}</Text>
+              <Text className="text-[#444748] text-xs">Operating hours</Text>
             </View>
           </View>
 
           {/* About This Space */}
-          <Text className="text-lg font-bold text-[#151C27] mb-3">About This Space</Text>
-          <Text className="text-[#6b7280] text-xs leading-relaxed mb-8">
-            {building.description || "Designed for high-stakes decision making and prestige presentations. The Executive Suite offers an unparalleled professional environment."}
+          <Text className="text-[20px] font-bold text-[#151C27] mb-4">About This Space</Text>
+          <Text className="text-[#050505] text-[14px] leading-[24px] mb-8">
+            {building.description || "Designed for high-stakes decision making and prestige presentations, The Executive Suite offers an unparalleled professional environment. Experience complete privacy with soundproof glass walls and breathtaking views of the city's financial heart."}
           </Text>
 
           {/* Available Room */}
-          <Text className="text-lg font-bold text-[#151C27] mb-4">Available Room</Text>
+          <Text className="text-[20px] font-bold text-[#151C27] mb-4">Available Room</Text>
         </View>
 
         {/* Filter Chips (Horizontal Scroll) */}
@@ -152,83 +151,39 @@ export default function MeetingRoomDetailsScreen() {
           className="mb-6"
         >
           {TABS.map((tab) => (
-            <Pressable 
+            <TouchableOpacity 
               key={tab}
               onPress={() => setActiveTab(tab)}
-              className={`px-4 py-2 rounded-full mr-2 ${activeTab === tab ? 'bg-black' : 'bg-white'}`}
+              className={`px-4 py-2.5 rounded-full mr-2 border ${activeTab === tab ? 'bg-[#050505] border-black' : 'bg-white border-[#F2F2F2] shadow-sm shadow-black/5'}`}
             >
-              <Text className={`text-xs font-bold ${activeTab === tab ? 'text-white' : 'text-gray-600'}`}>
+              <Text className={`text-[12px] font-semibold ${activeTab === tab ? 'text-white' : 'text-[#444748]'}`}>
                 {tab}
               </Text>
-            </Pressable>
+            </TouchableOpacity>
           ))}
         </ScrollView>
 
         {/* Room List */}
         <View className="px-5">
           {filteredRooms.map((room: any) => (
-            <Pressable 
-              key={room.id} 
-              onPress={() => router.push({ pathname: '/specific-room-details', params: { id: room.id } } as never)}
-              className="bg-white rounded-3xl p-4 shadow-sm shadow-black/5 mb-4 active:bg-gray-50"
-            >
-              
-              {/* Image */}
-              <View className="w-full h-32 rounded-2xl mb-4 overflow-hidden">
-                <Image
-                  source={{ uri: room.images && room.images.length > 0 ? room.images[0] : 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80' }}
-                  className="w-full h-full"
-                  style={{ width: '100%', height: '100%' }}
-                  resizeMode="cover"
-                />
-              </View>
-
-              {/* Price & Availability */}
-              <View className="flex-row justify-between items-end mb-2">
-                <View className="flex-row items-center mb-1">
-                  <View className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5" />
-                  <Text className="text-green-600 text-[10px]">Available Today</Text>
-                </View>
-                <View className="items-end">
-                  <Text className="text-gray-400 text-[9px] font-bold tracking-wider mb-0.5">PRICE PER DAY</Text>
-                  <Text className="text-[#151C27] text-sm">SAR <Text className="font-bold">{room.pricePerDay}</Text></Text>
-                </View>
-              </View>
-
-              {/* Title */}
-              <Text className="text-lg font-bold text-[#151C27] mb-4">{room.name}</Text>
-
-              {/* Stats Grid */}
-              <View className="flex-row border-t border-b border-gray-100 py-3 mb-4">
-                <View className="flex-1 border-r border-gray-100">
-                  <Text className="text-gray-500 text-[9px] font-bold mb-1">CAPACITY</Text>
-                  <Text className="text-[#151C27] text-[11px] font-bold">{room.capacity} people</Text>
-                </View>
-                <View className="flex-1 px-3 border-r border-gray-100">
-                  <Text className="text-gray-500 text-[9px] font-bold mb-1">OPERATING HOURS</Text>
-                  <Text className="text-[#151C27] text-[11px] font-bold">{room.operatingHours || '08:00-20:00'}</Text>
-                </View>
-                <View className="flex-1 pl-3">
-                  <Text className="text-gray-500 text-[9px] font-bold mb-1">MIN BOOK</Text>
-                  <Text className="text-[#151C27] text-[11px] font-bold">{room.minBookHours || 1} hrs</Text>
-                </View>
-              </View>
-
-              {/* Facilities */}
-              <Text className="text-gray-500 text-[9px] font-bold mb-2">ROOM FACILITIES</Text>
-              <View className="flex-row flex-wrap gap-2">
-                {(room.facilities || []).map((fac: string, idx: number) => (
-                  <View key={idx} className="bg-gray-100 px-3 py-1.5 rounded-full">
-                    <Text className="text-gray-600 text-[10px]">{fac}</Text>
-                  </View>
-                ))}
-              </View>
-
-            </Pressable>
+            <View key={room.id} className="mb-4 shadow-sm shadow-black/5">
+              <MeetingRoomCard
+                image={room.images && room.images.length > 0 ? room.images[0] : 'https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80'}
+                title={room.name}
+                size={`${room.size || 28} m²`}
+                operatingHours={room.operatingHours || '08:00-20:00'}
+                capacity={`${room.capacity} people`}
+                facilities={room.facilities || ['Projector', 'Whiteboard', 'Wi-Fi', 'Video Conference']}
+                price={room.pricePerDay || '200'}
+                priceUnit="/Hours"
+                available={true}
+                onPress={() => router.push({ pathname: '/specific-room-details', params: { id: room.id } } as never)}
+              />
+            </View>
           ))}
           {filteredRooms.length === 0 && (
             <View className="py-10 items-center justify-center">
-              <Text className="text-gray-400">No rooms found for this criteria.</Text>
+              <Text className="text-[#444748]">No rooms found for this criteria.</Text>
             </View>
           )}
         </View>

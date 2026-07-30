@@ -1,25 +1,33 @@
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export function HeroSection() {
+  const insets = useSafeAreaInsets();
+
   return (
-    <View
-      className="w-full pt-56 h-[370px] px-4 relative overflow-hidden rounded-b-lg"
-      style={{ backgroundColor: "rgba(0,0,0,0.9)" }}
+    <View 
+      className="px-5 w-full relative overflow-hidden"
+      style={{ 
+        height: 285,
+        borderBottomLeftRadius: 16, 
+        borderBottomRightRadius: 16,
+        paddingTop: insets.top,
+        backgroundColor: "rgba(0,0,0,0.9)",
+      }}
     >
       <Image
         source={require("../../assets/images/img-vector-black1.png")}
         style={{
           position: "absolute",
-          top: 100,
+          top: 50,
           right: 10,
           width: "100%",
           height: "100%",
-         
         }}
         contentFit="cover"
       />
-      <View className="relative z-10">
+      <View className="relative z-10 flex-col justify-center w-full h-full">
         <Text className="text-white text-[24px] font-normal mb-3 leading-6">
           The Ultimate Work Day
         </Text>
